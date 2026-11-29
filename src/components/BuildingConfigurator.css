@@ -54,6 +54,8 @@
     font-family: var(--font-mono);
     font-size: 0.88rem;
     color: var(--accent-solar);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Prosedürel CSS Malzeme Doku Kartları */

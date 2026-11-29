@@ -151,6 +151,7 @@
     inset-inline-start: 50%;
     transform: translateX(-50%);
     color: var(--accent-wind);
+    white-space: nowrap;
   }
 
   /* Masaüstü Sürükle-Seç Karesi */
@@ -180,16 +181,17 @@
 
   .selection-marquee__label {
     position: absolute;
-    inset-block-start: -30px;
-    inset-inline-start: 0;
+    inset-block-start: 6px;
+    inset-inline-start: 6px;
     white-space: nowrap;
     padding: 0.18rem 0.5rem;
     border-radius: var(--radius-xs);
     background: var(--accent-solar);
     color: #0b0d10;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   }
 
   .map-panel__footer {

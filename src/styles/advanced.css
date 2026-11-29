@@ -145,8 +145,9 @@
     --gauge-color: var(--accent-eco);
     --ring-percent: 82%;
     position: relative;
-    inline-size: 112px;
-    block-size: 112px;
+    flex-shrink: 0;
+    inline-size: 118px;
+    block-size: 118px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -172,7 +173,8 @@
     z-index: 1;
     text-align: center;
     display: grid;
-    line-height: 1.05;
+    justify-items: center;
+    line-height: 1.08;
   }
 
   .conic-gauge__value {
@@ -183,9 +185,10 @@
 
   .conic-gauge__unit {
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     color: var(--text-muted);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
   }
 
   /* :has() destekli etkileşimli seçim butonları */
