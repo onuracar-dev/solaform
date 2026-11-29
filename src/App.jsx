@@ -6,6 +6,8 @@ import Hero from './components/Hero';
 import ScrollArchitecture from './components/ScrollArchitecture';
 import SiteSelectorDemo from './components/SiteSelectorDemo';
 import BuildingConfigurator from './components/BuildingConfigurator';
+import ConceptShowcase from './components/ConceptShowcase';
+import WorkflowFooter from './components/WorkflowFooter';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
@@ -21,6 +23,8 @@ export default function App() {
         <ScrollArchitecture theme={theme} />
         <SiteSelectorDemo onApplySite={setSelectedSite} />
         <BuildingConfigurator selectedSite={selectedSite} />
+        <ConceptShowcase />
+        <WorkflowFooter />
       </main>
     </>
   );

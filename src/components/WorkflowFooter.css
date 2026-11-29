@@ -1,0 +1,191 @@
+@layer components {
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.15rem;
+    margin-block-end: clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .bento-card {
+    grid-column: span 5;
+    padding: 1.45rem;
+    display: grid;
+    gap: 0.72rem;
+    align-content: start;
+  }
+
+  .bento-card--wide {
+    grid-column: span 7;
+  }
+
+  .bento-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bento-num {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-solar);
+    padding: 0.22rem 0.58rem;
+    border-radius: var(--radius-xs);
+    background: var(--accent-solar-soft);
+  }
+
+  .bento-icon {
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-eco);
+  }
+
+  .bento-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .bento-card p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Kapanış CTA */
+  .closing-cta {
+    padding: clamp(1.6rem, 3.5vw, 2.6rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) auto;
+    align-items: center;
+    gap: 2rem;
+    background:
+      radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--accent-solar) 15%, transparent), transparent 55%),
+      var(--bg-elevated);
+  }
+
+  .closing-cta__copy {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .closing-cta__copy .mono-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--accent-solar);
+  }
+
+  .closing-cta__copy h2 {
+    font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.3rem);
+  }
+
+  .closing-cta__copy p {
+    color: var(--text-secondary);
+    max-inline-size: 58ch;
+  }
+
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .tech-pills span {
+    padding: 0.25rem 0.62rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+  }
+
+  .closing-cta__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  /* Footer */
+  .site-footer {
+    border-block-start: 1px solid var(--border-subtle);
+    background: color-mix(in srgb, var(--bg-surface) 75%, transparent);
+    padding-block: 1.8rem;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .site-footer__brand {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .site-footer__brand strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+
+  .site-footer__brand span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  .site-footer__links a:hover {
+    color: var(--accent-solar);
+  }
+
+  .back-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    transition: all 0.25s ease;
+  }
+
+  .back-top:hover {
+    border-color: var(--accent-solar);
+    color: var(--accent-solar);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 920px) {
+    .bento-card,
+    .bento-card--wide {
+      grid-column: span 12;
+    }
+
+    .closing-cta {
+      grid-template-columns: 1fr;
+    }
+
+    .closing-cta__actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+}

@@ -1,0 +1,206 @@
+@layer components {
+  .concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem;
+    align-items: stretch;
+  }
+
+  /* Subgrid ile tüm kart bölümlerinin yatayda hizalanması */
+  .concept-card {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto auto auto;
+    gap: 1rem;
+    padding: 1.3rem;
+    transition:
+      transform 0.42s var(--ease-arch),
+      border-color 0.35s ease,
+      box-shadow 0.42s var(--ease-arch);
+  }
+
+  .concept-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .concept-card--selected {
+    border-color: var(--accent-solar);
+    box-shadow: var(--shadow-glow-solar), var(--shadow-card);
+  }
+
+  .concept-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .concept-grade {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 38px;
+    block-size: 28px;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-xs);
+    background: var(--accent-eco-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-eco) 42%, transparent);
+    color: var(--accent-eco);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .concept-preview {
+    position: relative;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: color-mix(in srgb, var(--bg-canvas) 70%, var(--bg-surface-2));
+    padding: 0.65rem;
+    overflow: hidden;
+  }
+
+  .concept-svg {
+    inline-size: 100%;
+    block-size: auto;
+    transition: transform 0.55s var(--ease-arch);
+  }
+
+  .concept-card:hover .concept-svg {
+    transform: scale(1.03);
+  }
+
+  .concept-formats {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+    display: flex;
+    gap: 0.28rem;
+  }
+
+  .concept-formats span {
+    padding: 0.14rem 0.4rem;
+    border-radius: var(--radius-xs);
+    background: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-muted);
+  }
+
+  .concept-card__body {
+    display: grid;
+    gap: 0.42rem;
+    align-content: start;
+  }
+
+  .concept-card__body h3 {
+    font-size: 1.18rem;
+  }
+
+  .concept-card__body p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .concept-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--bg-canvas) 55%, transparent);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .concept-specs dt {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .concept-specs dd {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-block-start: 0.12rem;
+  }
+
+  .spec-eco {
+    color: var(--accent-eco) !important;
+    font-family: var(--font-mono);
+  }
+
+  .concept-highlights {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .concept-highlights li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.48rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .concept-highlights svg {
+    flex-shrink: 0;
+    margin-block-start: 0.18rem;
+    color: var(--accent-eco);
+  }
+
+  .concept-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .concept-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    transition: color 0.22s ease;
+  }
+
+  .concept-jump:hover {
+    color: var(--accent-solar);
+  }
+
+  .concept-compare-bar {
+    margin-block-start: 1.5rem;
+    padding: 0.95rem 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .concept-compare-bar__info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .concept-compare-bar__info svg {
+    color: var(--accent-solar);
+  }
+
+  @media (max-width: 1080px) {
+    .concepts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
