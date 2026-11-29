@@ -1,0 +1,146 @@
+/* ==========================================================================
+   SolaForm — İleri CSS Tasarım Sistemi & Cascade Layers
+   @layer, @property, color-mix(), fluid clamp(), Koyu & Aydınlık Mimari Tema
+   ========================================================================== */
+
+@layer reset, tokens, base, layout, components, effects, utilities;
+
+/* CSS Houdini @property tanımları — CSS-native akıcı geçişler ve animasyonlar */
+@property --glow-rotation {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --ring-percent {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --solar-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 45deg;
+}
+
+@property --scroll-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --layer-spread {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 26px;
+}
+
+@layer tokens {
+  :root {
+    /* Tipografi ailesi */
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Akışkan (Fluid) tipografi ölçeği */
+    --text-xs: clamp(0.72rem, 0.69rem + 0.15vw, 0.8rem);
+    --text-sm: clamp(0.84rem, 0.8rem + 0.2vw, 0.94rem);
+    --text-base: clamp(0.95rem, 0.91rem + 0.22vw, 1.06rem);
+    --text-lg: clamp(1.12rem, 1.04rem + 0.4vw, 1.32rem);
+    --text-xl: clamp(1.38rem, 1.2rem + 0.85vw, 1.85rem);
+    --text-2xl: clamp(1.85rem, 1.45rem + 1.8vw, 2.85rem);
+    --text-hero: clamp(2.45rem, 1.7rem + 3.4vw, 4.65rem);
+
+    /* Boşluk ve düzen ölçeği */
+    --container-max: 1320px;
+    --gutter: clamp(1.1rem, 3vw, 2.5rem);
+    --section-space: clamp(4.5rem, 8vw, 8.5rem);
+    --nav-height: 74px;
+
+    /* Köşe yarıçapları — teknik çizim estetiği */
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 9999px;
+
+    /* Mimari hareket eğrileri */
+    --ease-arch: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+    /* Katman sırası */
+    --z-grid: 0;
+    --z-base: 1;
+    --z-sticky: 20;
+    --z-hud: 30;
+    --z-nav: 50;
+    --z-modal: 80;
+  }
+
+  /* Varsayılan Tema: Koyu Mimari Stüdyo & CAD */
+  :root,
+  [data-theme='dark'] {
+    color-scheme: dark;
+
+    --bg-canvas: #090b0e;
+    --bg-surface: #11151b;
+    --bg-surface-2: #171c25;
+    --bg-elevated: color-mix(in srgb, #141922 82%, transparent);
+    --bg-glass: color-mix(in srgb, #0d1016 74%, transparent);
+
+    --text-primary: #f4f1ea;
+    --text-secondary: #b1b6c2;
+    --text-muted: #798192;
+
+    --border-subtle: color-mix(in srgb, #f4f1ea 10%, transparent);
+    --border-strong: color-mix(in srgb, #f4f1ea 20%, transparent);
+    --grid-minor: color-mix(in srgb, #f4f1ea 3.5%, transparent);
+    --grid-major: color-mix(in srgb, #e8a838 9%, transparent);
+
+    /* Mimari vurgu paleti: Güneş Altını, Ekoloji Zümrüdü, Rüzgar Mavisi, Toprak Bakırı */
+    --accent-solar: #e8a838;
+    --accent-solar-soft: color-mix(in srgb, #e8a838 16%, transparent);
+    --accent-eco: #34d399;
+    --accent-eco-soft: color-mix(in srgb, #34d399 15%, transparent);
+    --accent-wind: #60a5fa;
+    --accent-wind-soft: color-mix(in srgb, #60a5fa 15%, transparent);
+    --accent-terra: #d97757;
+
+    --shadow-card: 0 22px 50px -24px rgba(0, 0, 0, 0.72), 0 1px 0 inset rgba(255, 255, 255, 0.05);
+    --shadow-glow-solar: 0 0 42px -10px color-mix(in srgb, #e8a838 35%, transparent);
+  }
+
+  /* Alternatif Tema: Aydınlık Mimari Pafta & Sıcak Taş */
+  [data-theme='light'] {
+    color-scheme: light;
+
+    --bg-canvas: #f5f2eb;
+    --bg-surface: #fcfaf5;
+    --bg-surface-2: #ece7dc;
+    --bg-elevated: color-mix(in srgb, #ffffff 88%, transparent);
+    --bg-glass: color-mix(in srgb, #f5f2eb 82%, transparent);
+
+    --text-primary: #17191d;
+    --text-secondary: #49505e;
+    --text-muted: #6c7382;
+
+    --border-subtle: color-mix(in srgb, #17191d 11%, transparent);
+    --border-strong: color-mix(in srgb, #17191d 22%, transparent);
+    --grid-minor: color-mix(in srgb, #17191d 4.5%, transparent);
+    --grid-major: color-mix(in srgb, #b86f10 11%, transparent);
+
+    --accent-solar: #c67a12;
+    --accent-solar-soft: color-mix(in srgb, #c67a12 14%, transparent);
+    --accent-eco: #15803d;
+    --accent-eco-soft: color-mix(in srgb, #15803d 13%, transparent);
+    --accent-wind: #2563eb;
+    --accent-wind-soft: color-mix(in srgb, #2563eb 13%, transparent);
+    --accent-terra: #c25533;
+
+    --shadow-card: 0 20px 44px -26px rgba(23, 25, 29, 0.18), 0 1px 0 inset rgba(255, 255, 255, 0.85);
+    --shadow-glow-solar: 0 0 36px -12px color-mix(in srgb, #c67a12 30%, transparent);
+  }
+}
