@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ScrollArchitecture from './components/ScrollArchitecture';
 import SiteSelectorDemo from './components/SiteSelectorDemo';
+import BuildingConfigurator from './components/BuildingConfigurator';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
@@ -18,7 +19,8 @@ export default function App() {
       <main>
         <Hero />
         <ScrollArchitecture theme={theme} />
-        <SiteSelectorDemo onApplySite={setSelectedSite} selectedSite={selectedSite} />
+        <SiteSelectorDemo onApplySite={setSelectedSite} />
+        <BuildingConfigurator selectedSite={selectedSite} />
       </main>
     </>
   );
