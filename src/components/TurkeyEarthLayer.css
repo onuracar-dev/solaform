@@ -75,8 +75,14 @@
     font-size: 0.62rem;
     font-weight: 500;
     letter-spacing: 0.16em;
-    color: rgba(245, 245, 247, 0.72);
+    color: rgba(245, 245, 247, 0.76);
     text-shadow: 0 2px 10px #000000;
+  }
+
+  @media (max-width: 640px) {
+    .earth-parcel-pin__coord {
+      display: none;
+    }
   }
 
   @keyframes parcel-radar {

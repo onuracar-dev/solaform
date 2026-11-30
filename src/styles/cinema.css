@@ -170,13 +170,28 @@
     pointer-events: none;
   }
 
-  /* Her bölüm yazısı: saf Apple tipografi + scroll senkronize opacity/blur/translate */
+  /* Her bölüm yazısı: saf Apple tipografi + kenarsız yumuşak karanlık okunabilirlik halesi */
   .story-beat {
     position: absolute;
     inline-size: min(90vw, 46rem);
     display: grid;
     gap: 0.75rem;
     will-change: opacity, transform, filter;
+  }
+
+  .story-beat::before {
+    content: '';
+    position: absolute;
+    inset: -2.4rem -3.2rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 72% 68% at 50% 52%,
+      rgba(0, 0, 0, 0.72) 0%,
+      rgba(0, 0, 0, 0.34) 48%,
+      transparent 76%
+    );
+    filter: blur(18px);
   }
 
   .story-beat--bottom-center {
@@ -221,7 +236,8 @@
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--ink-muted);
+    color: rgba(245, 245, 247, 0.68);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
   }
 
   .story-headline {
@@ -231,7 +247,9 @@
     line-height: 1.08;
     letter-spacing: -0.036em;
     color: var(--ink-primary);
-    text-shadow: 0 12px 42px rgba(0, 0, 0, 0.78);
+    text-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.92),
+      0 14px 48px rgba(0, 0, 0, 0.85);
   }
 
   .story-headline--hero {

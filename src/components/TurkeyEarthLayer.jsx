@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { Map as MapLibreMap } from 'maplibre-gl';
+import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { TURKEY_BORDER_GEOJSON, TURKEY_CENTER, VILLA_COORDS } from '../data/turkeyGeo';
 import './TurkeyEarthLayer.css';
+
+// Vite dev & production build için sıfır konsol hatalı yerel MapLibre worker
+setWorkerUrl('/maplibre-gl-worker.mjs');
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smoothstep = (e0, e1, x) => {
@@ -12,12 +15,13 @@ const smoothstep = (e0, e1, x) => {
 
 /**
  * Evden gökyüzüne çıkıldığında kesintisiz olarak Bolu orman yamacından
- * tüm Türkiye görünümüne uzaklaşan koyu sinematik uydu/OpenStreetMap katmanı.
+ * tüm Türkiye görünümüne uzaklaşan filigransız koyu sinematik uydu haritası.
  */
 export default function TurkeyEarthLayer({ progressRef }) {
   const containerRef = useRef(null);
   const wrapRef = useRef(null);
   const pinRef = useRef(null);
+  const coordRef = useRef(null);
   const mapRef = useRef(null);
 
   useEffect(() => {
@@ -44,15 +48,6 @@ export default function TurkeyEarthLayer({ progressRef }) {
             tileSize: 256,
             maxzoom: 18,
           },
-          osmDark: {
-            type: 'raster',
-            tiles: [
-              'https://a.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png',
-              'https://b.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png',
-            ],
-            tileSize: 256,
-            maxzoom: 18,
-          },
           turkeyBorder: {
             type: 'geojson',
             data: TURKEY_BORDER_GEOJSON,
@@ -69,10 +64,10 @@ export default function TurkeyEarthLayer({ progressRef }) {
             type: 'raster',
             source: 'satellite',
             paint: {
-              'raster-brightness-max': 0.56,
+              'raster-brightness-max': 0.52,
               'raster-brightness-min': 0.0,
-              'raster-contrast': 0.28,
-              'raster-saturation': -0.42,
+              'raster-contrast': 0.30,
+              'raster-saturation': -0.46,
               'raster-fade-duration': 0,
             },
           },
@@ -82,7 +77,7 @@ export default function TurkeyEarthLayer({ progressRef }) {
             source: 'turkeyBorder',
             paint: {
               'fill-color': '#f5f5f7',
-              'fill-opacity': 0.035,
+              'fill-opacity': 0.0,
             },
           },
           {
@@ -91,9 +86,9 @@ export default function TurkeyEarthLayer({ progressRef }) {
             source: 'turkeyBorder',
             paint: {
               'line-color': '#e6b873',
-              'line-width': 3.5,
-              'line-blur': 4,
-              'line-opacity': 0.35,
+              'line-width': 5.0,
+              'line-blur': 5,
+              'line-opacity': 0.0,
             },
           },
           {
@@ -102,17 +97,8 @@ export default function TurkeyEarthLayer({ progressRef }) {
             source: 'turkeyBorder',
             paint: {
               'line-color': '#f5f5f7',
-              'line-width': 1.1,
-              'line-opacity': 0.62,
-            },
-          },
-          {
-            id: 'carto-labels',
-            type: 'raster',
-            source: 'osmDark',
-            paint: {
-              'raster-opacity': 0.48,
-              'raster-fade-duration': 0,
+              'line-width': 1.4,
+              'line-opacity': 0.0,
             },
           },
         ],
@@ -130,7 +116,7 @@ export default function TurkeyEarthLayer({ progressRef }) {
       if (Math.abs(p - lastP) < 0.00008) return;
       lastP = p;
 
-      // Harita p = 0.74 -> 0.84 arasında kadife gibi belirir
+      // Harita p = 0.73 -> 0.83 arasında kadife gibi belirir
       const mapOpacity = smoothstep(0.73, 0.83, p);
       if (wrapRef.current) {
         wrapRef.current.style.opacity = mapOpacity.toFixed(4);
@@ -138,15 +124,13 @@ export default function TurkeyEarthLayer({ progressRef }) {
 
       if (mapOpacity <= 0.002) return;
 
-      // p = 0.75 -> 0.96 boyunca Bolu parselinden tüm Türkiye görünümüne üstel zoom-out!
+      // Bolu orman yamacından tüm Türkiye silüetine pürüzsüz üstel zoom-out
       const zoomT = smoothstep(0.74, 0.955, p);
-      // Başta hızlı yükseliş, Türkiye ölçeğinde yumuşak oturma
       const easedZoomT = 1 - Math.pow(1 - zoomT, 2.35);
 
-      const minZoom = window.innerWidth < 768 ? 4.4 : 5.65;
+      const minZoom = window.innerWidth < 768 ? 3.85 : 5.25;
       const zoom = 16.4 + (minZoom - 16.4) * easedZoomT;
 
-      // Merkez Bolu parselinden yavaşça Türkiye ortasına kayar
       const centerT = smoothstep(0.81, 0.96, p);
       const lng = VILLA_COORDS.lng + (TURKEY_CENTER.lng - VILLA_COORDS.lng) * centerT;
       const lat = VILLA_COORDS.lat + (TURKEY_CENTER.lat - VILLA_COORDS.lat) * centerT;
@@ -160,25 +144,28 @@ export default function TurkeyEarthLayer({ progressRef }) {
         bearing,
       });
 
-      // Türkiye sınırı sadece yüksek irtifada parlar
+      // İnce parlayan Türkiye sınır çizgisi yüksek irtifada zarifçe belirir
       if (map.isStyleLoaded()) {
-        const borderVis = smoothstep(0.84, 0.94, p);
+        const borderVis = smoothstep(0.83, 0.94, p);
         try {
-          map.setPaintProperty('turkey-outline', 'line-opacity', borderVis * 0.65);
-          map.setPaintProperty('turkey-glow', 'line-opacity', borderVis * 0.38);
+          map.setPaintProperty('turkey-outline', 'line-opacity', borderVis * 0.78);
+          map.setPaintProperty('turkey-glow', 'line-opacity', borderVis * 0.48);
           map.setPaintProperty('turkey-fill', 'fill-opacity', borderVis * 0.045);
-          map.setPaintProperty('carto-labels', 'raster-opacity', borderVis * 0.42);
         } catch {
-          // Stil henüz hazır değilse bir sonraki karede uygulanır
+          // Stil hazır olunca uygulanır
         }
       }
 
-      // Bolu parsel seçim karesi göstergesi haritanın üzerinde parlar
+      // Bolu parsel pini (finalde sadece ince altın kare kalır, koordinat yazısı temizce silinir)
       if (pinRef.current) {
         const pt = map.project([VILLA_COORDS.lng, VILLA_COORDS.lat]);
-        const pinOpacity = smoothstep(0.78, 0.85, p) * (1 - smoothstep(0.95, 0.99, p) * 0.45);
+        const pinOpacity = smoothstep(0.78, 0.85, p) * (1 - smoothstep(0.95, 0.99, p) * 0.4);
         pinRef.current.style.opacity = pinOpacity.toFixed(3);
         pinRef.current.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0)`;
+      }
+      if (coordRef.current) {
+        const coordOpacity = smoothstep(0.80, 0.85, p) * (1 - smoothstep(0.90, 0.935, p));
+        coordRef.current.style.opacity = coordOpacity.toFixed(3);
       }
     };
 
@@ -201,7 +188,7 @@ export default function TurkeyEarthLayer({ progressRef }) {
       <div ref={pinRef} className="earth-parcel-pin">
         <span className="earth-parcel-pin__box" />
         <span className="earth-parcel-pin__pulse" />
-        <span className="earth-parcel-pin__coord">{VILLA_COORDS.label}</span>
+        <span ref={coordRef} className="earth-parcel-pin__coord">{VILLA_COORDS.label}</span>
       </div>
       <div className="earth-layer__mask" />
     </div>

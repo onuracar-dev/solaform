@@ -118,14 +118,14 @@ export class CinematicVillaController {
       new THREE.Vector3(9.8, 2.35, 4.5),
       // 0.36: Katmanlar kapanırken ön ahşap terasın üstünden açık sürgülü kapıya dönüş
       new THREE.Vector3(5.6, 2.05, 9.8),
-      // 0.43: Açık güney sürgülü cam kapıdan evin İÇİNE giriş! (z = +4.52 açıklığı: x ∈ [-1.4, +1.4])
-      new THREE.Vector3(0.25, 1.88, 5.2),
-      // 0.50: Çift katlı salon içi — şömine, bukle koltuk, mutfak adası & asma kat!
-      new THREE.Vector3(-0.4, 1.92, 1.95),
-      // 0.56: Katedral sedir tavana, ceviz kirişe ve meşe merdivene hafif yükseliş
-      new THREE.Vector3(0.35, 2.35, 2.15),
+      // 0.43: Açık güney sürgülü cam kapıdan evin İÇİNE geniş katedral giriş! (şömine + koltuk + mutfak + merdiven)
+      new THREE.Vector3(0.45, 1.88, 5.4),
+      // 0.50: Çift katlı salon içi geniş açı — bukle koltuk, şömine, meşe parke, mutfak adası & katedral sedir tavan!
+      new THREE.Vector3(-0.35, 1.98, 3.75),
+      // 0.56: Katedral sedir tavana, ceviz gergi kirişine ve asma kata zarif yükseliş
+      new THREE.Vector3(0.55, 2.28, 3.55),
       // 0.61: Açık sürgülü kapıdan pürüzsüz çıkış (lento altından güvenle geçer!)
-      new THREE.Vector3(-0.35, 1.95, 6.1),
+      new THREE.Vector3(-0.35, 1.95, 6.2),
       // 0.67: Refleksiyon havuzu üzerinden batı saçak ve kenet çatıya dramatik tırmanış
       new THREE.Vector3(-8.8, 5.6, 11.4),
       // 0.74: Geniş saçak & güneş açısı incelemesi
@@ -144,9 +144,9 @@ export class CinematicVillaController {
       new THREE.Vector3(5.65, 1.85, 1.15), // 0.19 Cutaway approach
       new THREE.Vector3(5.55, 1.85, 1.05), // 0.28 Cutaway hero
       new THREE.Vector3(0.2, 1.9, 2.6), // 0.36 Terrace sweep
-      new THREE.Vector3(-0.5, 1.85, -1.6), // 0.43 Enter living room
-      new THREE.Vector3(0.65, 1.78, -2.5), // 0.50 Kitchen + sofa + fireplace
-      new THREE.Vector3(-0.15, 3.65, -2.1), // 0.56 Cathedral rafters & mezzanine
+      new THREE.Vector3(-0.55, 1.95, -1.2), // 0.43 Enter living room (full cathedral vista)
+      new THREE.Vector3(-0.25, 2.10, -2.2), // 0.50 Sofa + fireplace + kitchen + rafters
+      new THREE.Vector3(0.10, 3.35, -2.0), // 0.56 Cathedral rafters & mezzanine loft
       new THREE.Vector3(-1.4, 2.9, 1.2), // 0.61 Clean exit
       new THREE.Vector3(-2.6, 4.45, 2.1), // 0.67 Roof & deep eave rise
       new THREE.Vector3(-1.8, 4.75, 1.4), // 0.74 Roof & solar eaves
@@ -383,8 +383,8 @@ export class CinematicVillaController {
     const height = Math.max(1, window.innerHeight);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
-    // Mobil dikey ekranda evi kadrajda rahat göstermek için FOV'u hafifçe genişlet
-    this.camera.fov = width < 768 ? 48 : 37;
+    // Mobil dikey ekranda evi ve terası tam göstermek için FOV'u genişlet
+    this.camera.fov = width < 768 ? 54 : 37;
     this.camera.updateProjectionMatrix();
   }
 
