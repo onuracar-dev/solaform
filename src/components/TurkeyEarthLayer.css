@@ -1,0 +1,92 @@
+@layer stage {
+  .earth-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    background: #000000;
+    will-change: opacity;
+  }
+
+  .earth-layer__map {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* Haritanın tüm kenarlarını yumuşakça #000000 boşluğa eriten radyal maske */
+  .earth-layer__mask {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 72% 66% at 50% 50%,
+        rgba(0, 0, 0, 0.08) 32%,
+        rgba(0, 0, 0, 0.78) 78%,
+        #000000 100%
+      ),
+      linear-gradient(
+        180deg,
+        #000000 0%,
+        transparent 16%,
+        transparent 80%,
+        #000000 100%
+      );
+  }
+
+  /* Bolu parsel seçim karesi göstergesi */
+  .earth-parcel-pin {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .earth-parcel-pin__box {
+    position: absolute;
+    inline-size: 14px;
+    block-size: 14px;
+    margin: -7px 0 0 -7px;
+    border: 1.5px solid var(--accent-warm);
+    background: color-mix(in srgb, var(--accent-warm) 24%, transparent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent-warm) 65%, transparent);
+  }
+
+  .earth-parcel-pin__pulse {
+    position: absolute;
+    inline-size: 40px;
+    block-size: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--accent-warm) 55%, transparent);
+    animation: parcel-radar 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  .earth-parcel-pin__coord {
+    position: absolute;
+    inset-block-start: -24px;
+    inset-inline-start: 14px;
+    white-space: nowrap;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: rgba(245, 245, 247, 0.72);
+    text-shadow: 0 2px 10px #000000;
+  }
+
+  @keyframes parcel-radar {
+    0% {
+      transform: scale(0.4);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(1.75);
+      opacity: 0;
+    }
+  }
+}

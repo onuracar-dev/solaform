@@ -1,16 +1,16 @@
-# SolaForm — Biyoklimatik Mimari & Arazi Zekâsı Tanıtım Sitesi
+# SolaForm — Sinematik 3D Biyoklimatik Mimari Deneyimi
 
-İleri CSS dersi frontend projesi kapsamında, mimarlık alanında geliştirilen biyoklimatik arazi analizi ve 3D yapı üretim platformunun etkileşimli tanıtım web sitesi.
+İleri CSS ve 3D web geliştirme projesi kapsamında hazırlanmış, Blender Cycles AgX ışık haritalarıyla bake edilmiş, Apple tarzı minimal sinematik mimari tanıtım deneyimi.
 
-## Özellikler
+## Öne Çıkan Özellikler
 
-- **Scroll'a Bağlı 3D PBR Bina İnşası:** Boş araziden parsel seçimine, temelden ahşap/kolon iskeletine, duvar-saçak yerleşiminden prosedürel PBR materyal giydirmeye ve güneş yörüngesi/rüzgar akışına uzanan 6 aşamalı etkileşimli 3D deneyim.
-- **İnteraktif Arazi Seçim Demosu:** Harita üzerinde mouse ile kare çizerek alan seçme ve eğim, hakim rüzgar yönü, yaz/kış güneş açıları, bitki örtüsü, çevre yapılar ve sürdürülebilirlik skoru analizi.
-- **Bina Parametreleri, Enerji & Saçak Simülatörü:** Ahşap/taş/tuğla malzeme, iç-dış doku görünürlüğü, pencere-duvar oranı, m²/kat/oda, ısıtma, pasif iklimlendirme ve saçak derinliği ayarlarına göre anlık m² enerji hesabı ve güneş kesit diyagramı.
-- **Mimari Konsept Önerileri:** Geleneksel, Modern ve Biyoklimatik 3D konsept karşılaştırmaları.
-- **İleri CSS Mimarisi:** `@layer`, `@property`, `color-mix()`, CSS Grid/Subgrid, Container Queries, `:has()`, `clip-path`, 3D CSS `preserve-3d` dönüşümleri ve Koyu/Aydınlık tema geçişi.
+- **Blender Cycles AgX Baked 3D Villa:** Geniş saçaklı kenet metal çatı, kesme traverten taş, dikey sedir ahşap, refleksiyon havuzlu ahşap teras ve eksiksiz çift katlı iç mekân (şömine, katedral tavan, açık mutfak, yüzen meşe merdiven, asma kat).
+- **Ayrılabilir 5 Katmanlı Duvar Kesiti:** Kamera doğu cepheye yaklaştığında gerçek 3D boşluklu tuğla, lifli ısı yalıtımı, nefes alan membran, ahşap lata ve dış sedir/traverten kaplama katmanları senkronize şekilde havada ayrılır.
+- **Yumuşak Spline Uçan Kamera:** Scroll'a bağlı iki aşamalı sönümlemeli kamera; dışarıdan duvar kesitine, açık sürgülü cam kapıdan evin içine, oradan çatı/saçak güneş ışınlarına ve gökyüzüne doğru kesintisiz uçar.
+- **Türkiye Uydu Haritasına Kesintisiz Zoom-Out:** Kamera gökyüzüne çıktıkça Bolu orman yamacından tüm Türkiye görünümüne uzanan koyu sinematik harita geçişi.
+- **Sıfır Kalabalık, Apple Tarzı Tipografi:** Saf siyah zemin, SF Pro / Inter tipografi, scroll senkronize `opacity + blur + translate` geçişleri ve `@layer` / `@property` İleri CSS mimarisi.
 
-## Kurulum ve Çalıştırma
+## Çalıştırma
 
 ```bash
 npm install

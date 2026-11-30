@@ -8,10 +8,12 @@ export default defineConfig({
     open: false,
   },
   build: {
+    chunkSizeWarningLimit: 1100,
     rollupOptions: {
       output: {
         manualChunks: {
           three: ['three'],
+          maplibre: ['maplibre-gl'],
         },
       },
     },
