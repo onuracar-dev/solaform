@@ -154,7 +154,10 @@
   .glass-dock {
     position: fixed;
     inset-block-end: clamp(16px, 2.4vh, 26px);
-    inset-inline-start: 50%;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: fit-content;
+    max-inline-size: calc(100vw - 24px);
     z-index: 45;
     padding: 5px;
     border-radius: 999px;
@@ -167,7 +170,7 @@
     -webkit-backdrop-filter: blur(26px) saturate(190%);
     opacity: 0;
     pointer-events: none;
-    transform: translate3d(-50%, 28px, 0) scale(0.95);
+    transform: translate3d(0, 28px, 0) scale(0.95);
     transition:
       opacity 0.45s var(--ease-apple),
       transform 0.52s var(--ease-apple),
@@ -178,11 +181,12 @@
   .glass-dock--visible {
     opacity: 1;
     pointer-events: auto;
-    transform: translate3d(-50%, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
   .glass-dock__track {
     position: relative;
+    inline-size: 100%;
     display: grid;
     grid-template-columns: repeat(var(--dock-count, 5), minmax(0, 1fr));
     align-items: center;
@@ -205,6 +209,7 @@
   .glass-dock__item {
     position: relative;
     z-index: 1;
+    inline-size: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -640,6 +645,10 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+  }
+
+  .land-dossier__sheet-bar {
+    display: none;
   }
 
   .land-dossier__media {
@@ -2335,15 +2344,143 @@
   }
 
   .land-hud {
-    max-inline-size: calc(100vw - 36px);
+    inset-block-start: 64px;
+    inset-inline: 14px;
+    max-inline-size: none;
+    gap: 0.4rem;
   }
 
+  .land-hud__badge,
+  .land-hud__title,
+  .land-hud__desc {
+    display: none;
+  }
+
+  .land-region-bar {
+    margin-block-start: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 2px;
+    padding-inline-end: 12px;
+    mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  }
+
+  .land-region-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .land-chip {
+    flex-shrink: 0;
+    padding: 7px 12px;
+  }
+
+  .land-chip__region {
+    display: none;
+  }
+
+  /* Mobilde Apple Maps tarzı açılır-kapanır kompakt alt kart (harita %70 açık kalır!) */
   .land-dossier {
     inset-block-start: auto;
-    inset-block-end: 82px;
-    inset-inline: 16px;
+    inset-block-end: 76px;
+    inset-inline: 12px;
     inline-size: auto;
-    max-block-size: 46svh;
+    border-radius: 22px;
+    max-block-size: 84px;
+    transition: max-block-size 0.42s var(--ease-apple);
+  }
+
+  .land-dossier.is-expanded {
+    max-block-size: min(64svh, 520px);
+  }
+
+  .land-dossier__sheet-bar {
+    display: grid;
+    gap: 7px;
+    inline-size: 100%;
+    padding: 8px 12px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-1);
+    text-align: start;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .land-dossier__grabber {
+    justify-self: center;
+    inline-size: 36px;
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+  }
+
+  .land-dossier__sheet-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .land-dossier__sheet-thumb {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 11px;
+    object-fit: cover;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .land-dossier__sheet-info {
+    display: grid;
+    gap: 1px;
+    min-inline-size: 0;
+  }
+
+  .land-dossier__sheet-info span {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--accent-gold);
+  }
+
+  .land-dossier__sheet-info strong {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .land-dossier__sheet-info em {
+    font-style: normal;
+    font-size: 0.7rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .land-dossier__sheet-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-pill);
+    color: var(--ink-1);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .land-dossier:not(.is-expanded) .land-dossier__media,
+  .land-dossier:not(.is-expanded) .land-dossier__body {
+    display: none;
+  }
+
+  .land-dossier.is-expanded .land-dossier__media {
+    aspect-ratio: 16 / 7.5;
   }
 
   .manifesto-grid {
@@ -2352,9 +2489,14 @@
 }
 
 @media (max-width: 720px) {
+  .glass-dock {
+    inline-size: min(calc(100vw - 24px), 336px);
+  }
+
   .glass-dock__item {
-    min-inline-size: 62px;
-    padding: 9px 10px;
+    min-inline-size: 0;
+    inline-size: 100%;
+    padding: 10px 0;
     font-size: 0.72rem;
     gap: 0;
   }

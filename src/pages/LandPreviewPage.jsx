@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { ArrowUpRight, Compass, Globe2, Home, Sun, Wind } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Compass, Globe2, Home, Sun, Wind } from 'lucide-react';
 import { CLIMATE_TYPOLOGIES } from '../data/solaformData';
 import { TURKEY_BORDER_GEOJSON, TURKEY_CENTER } from '../data/turkeyGeo';
 
@@ -21,6 +21,7 @@ export default function LandPreviewPage({
   const mapRef = useRef(null);
   const pinRefs = useRef({});
   const [overviewMode, setOverviewMode] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
   const active =
     CLIMATE_TYPOLOGIES.find((t) => t.id === selectedId) || CLIMATE_TYPOLOGIES[0];
@@ -129,7 +130,9 @@ export default function LandPreviewPage({
           zoom: target.mapView.zoom,
           pitch: target.mapView.pitch,
           bearing: target.mapView.bearing,
-          padding: isWide ? { right: 440, left: 40, top: 60, bottom: 110 } : { bottom: 260 },
+          padding: isWide
+            ? { right: 440, left: 40, top: 60, bottom: 110 }
+            : { top: 108, bottom: 168, left: 16, right: 16 },
           duration: 1500,
           essential: true,
         });
@@ -162,7 +165,9 @@ export default function LandPreviewPage({
         zoom: window.innerWidth < 860 ? 4.35 : 5.45,
         pitch: 16,
         bearing: 0,
-        padding: isWide ? { right: 430, left: 30, top: 40, bottom: 90 } : { bottom: 220 },
+        padding: isWide
+          ? { right: 430, left: 30, top: 40, bottom: 90 }
+          : { top: 108, bottom: 168, left: 16, right: 16 },
         duration: 1200,
         essential: true,
       });
@@ -174,7 +179,9 @@ export default function LandPreviewPage({
       zoom: active.mapView.zoom,
       pitch: active.mapView.pitch,
       bearing: active.mapView.bearing,
-      padding: isWide ? { right: 440, left: 40, top: 60, bottom: 110 } : { bottom: 260 },
+      padding: isWide
+        ? { right: 440, left: 40, top: 60, bottom: 110 }
+        : { top: 108, bottom: 168, left: 16, right: 16 },
       duration: 1350,
       essential: true,
     });
@@ -274,8 +281,48 @@ export default function LandPreviewPage({
         </div>
       </header>
 
-      {/* Sağ Buzlu Cam Biyoklimatik Reçete Kartı */}
-      <aside className="land-dossier" aria-live="polite">
+      {/* Sağ Buzlu Cam Biyoklimatik Reçete Kartı (Mobilde açılır-kapanır kompakt bottom-sheet) */}
+      <aside
+        className={`land-dossier ${mobileSheetOpen ? 'is-expanded' : ''}`}
+        aria-live="polite"
+      >
+        {/* Sadece mobil/tablet görünümde çıkan kompakt özet & açma/kapama tutamacı */}
+        <button
+          type="button"
+          className="land-dossier__sheet-bar"
+          onClick={() => setMobileSheetOpen((v) => !v)}
+          aria-expanded={mobileSheetOpen}
+          aria-label={mobileSheetOpen ? 'Haritayı görmek için kartı küçült' : 'İklim reçetesi detaylarını aç'}
+        >
+          <span className="land-dossier__grabber" aria-hidden="true" />
+          <div className="land-dossier__sheet-row">
+            <img
+              src={active.image}
+              alt=""
+              className="land-dossier__sheet-thumb"
+              aria-hidden="true"
+            />
+            <div className="land-dossier__sheet-info">
+              <span>{active.region.toUpperCase()} · {active.altitude}</span>
+              <strong>{active.title}</strong>
+              <em>{active.shortCity} · {active.eaveCm} cm Saçak · {active.summerSunDeg}° / {active.winterSunDeg}°</em>
+            </div>
+            <span className="land-dossier__sheet-toggle">
+              {mobileSheetOpen ? (
+                <>
+                  <span>Harita</span>
+                  <ChevronDown size={14} strokeWidth={2} />
+                </>
+              ) : (
+                <>
+                  <span>Detay</span>
+                  <ChevronUp size={14} strokeWidth={2} />
+                </>
+              )}
+            </span>
+          </div>
+        </button>
+
         <div className="land-dossier__media">
           <img
             src={active.image}
