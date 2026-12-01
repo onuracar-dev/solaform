@@ -1637,7 +1637,8 @@
 
     .typo-card__content {
       padding: 32px;
-      align-content: space-between;
+      align-content: center;
+      gap: 16px;
     }
   }
 
@@ -1666,30 +1667,19 @@
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
   }
 
-  .typo-card__region,
-  .typo-card__savings {
+  .typo-card__region {
     position: absolute;
     inset-block-start: 14px;
+    inset-inline-start: 14px;
     padding: 5px 11px;
     border-radius: 999px;
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     backdrop-filter: blur(12px);
-  }
-
-  .typo-card__region {
-    inset-inline-start: 14px;
     background: rgba(12, 14, 18, 0.68);
     border: 1px solid rgba(245, 245, 247, 0.2);
     color: #f5f5f7;
-  }
-
-  .typo-card__savings {
-    inset-inline-end: 14px;
-    background: rgba(230, 184, 115, 0.2);
-    border: 1px solid rgba(230, 184, 115, 0.55);
-    color: #ffe3b2;
   }
 
   .typo-card__content {
@@ -1739,23 +1729,7 @@
 
   .typo-card__summary {
     font-size: 0.86rem;
-    line-height: 1.56;
-    color: var(--ink-2);
-  }
-
-  .typo-card__specs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-block-start: 12px;
-    border-block-start: 1px solid var(--border-subtle);
-  }
-
-  .typo-card__specs span {
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: var(--surface-pill);
-    font-size: 0.72rem;
+    line-height: 1.58;
     color: var(--ink-2);
   }
 

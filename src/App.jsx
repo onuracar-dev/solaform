@@ -261,7 +261,7 @@ export default function App() {
         node.style.opacity = alpha.toFixed(4);
 
         if (beat.align === 'center') {
-          const finaleLift = beat.isFinale ? -28 : 0;
+          const finaleLift = beat.isFinale ? 4 : 0;
           node.style.transform = `translate3d(-50%, calc(-50% + ${(yShift + finaleLift).toFixed(1)}px), 0)`;
         } else if (beat.align === 'bottom-center') {
           node.style.transform = `translate3d(-50%, ${yShift.toFixed(1)}px, 0)`;

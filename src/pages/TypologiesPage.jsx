@@ -89,7 +89,6 @@ export default function TypologiesPage({
                   />
                   <div className="typo-card__shade" aria-hidden="true" />
                   <span className="typo-card__region">{item.region}</span>
-                  <span className="typo-card__savings">{item.energySavings} Tasarruf</span>
                 </div>
 
                 <div className="typo-card__content">
@@ -104,13 +103,6 @@ export default function TypologiesPage({
                   </div>
 
                   <p className="typo-card__summary">{item.summary}</p>
-
-                  <div className="typo-card__specs">
-                    <span>{item.rooms}</span>
-                    <span>{item.area}</span>
-                    <span>{item.eaveCm} cm Saçak</span>
-                    <span>U = {item.uValue}</span>
-                  </div>
                 </div>
               </button>
             </article>
@@ -170,8 +162,8 @@ export default function TypologiesPage({
                 </div>
                 <div>
                   <MapPin size={14} strokeWidth={1.75} />
-                  <span>Alan & Performans</span>
-                  <strong>{modalItem.area} · {modalItem.energySavings}</strong>
+                  <span>Alan &amp; Plan</span>
+                  <strong>{modalItem.area} · {modalItem.rooms}</strong>
                 </div>
               </div>
 

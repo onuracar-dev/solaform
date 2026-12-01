@@ -1,12 +1,12 @@
-import { Compass, Layers, LayoutGrid, Play, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Compass, Home, Layers, LayoutGrid } from 'lucide-react';
 import { NAV_PAGES } from '../data/solaformData';
 
 const PAGE_ICONS = {
-  home: Play,
+  home: Home,
   arazi: Compass,
   sistem: Layers,
   tipolojiler: LayoutGrid,
-  basla: Sparkles,
+  basla: ArrowUpRight,
 };
 
 /**
@@ -40,7 +40,7 @@ export default function FloatingDock({
           type="button"
           className="page-brand-mark"
           onClick={() => onNavigate('home')}
-          aria-label="SolaForm Ana Sahneye Dön"
+          aria-label="SolaForm Ana Sayfaya Dön"
         >
           <span className="page-brand-mark__dot" aria-hidden="true" />
           <span>SOLAFORM</span>

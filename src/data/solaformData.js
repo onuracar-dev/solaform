@@ -4,7 +4,7 @@
  */
 
 export const NAV_PAGES = [
-  { id: 'home', label: 'Ana Sahne', hash: '#/' },
+  { id: 'home', label: 'Ana Sayfa', hash: '#/' },
   { id: 'arazi', label: 'Arazi', hash: '#/arazi' },
   { id: 'sistem', label: 'Sistem', hash: '#/sistem' },
   { id: 'tipolojiler', label: 'Tipolojiler', hash: '#/tipolojiler' },
