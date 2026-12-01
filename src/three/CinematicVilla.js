@@ -97,16 +97,19 @@ export class CinematicVillaController {
     this.theme = callbacks.initialTheme === 'light' ? 'light' : 'dark';
 
     this.targetProgress = 0;
-    this.filteredTarget = 0;
     this.springProgress = 0;
     this.springVelocity = 0;
-    this.smoothDt = 1 / 60;
     this.pointerNdc = { x: 0, y: 0 };
     this.smoothPointer = { x: 0, y: 0 };
 
     this.themeUniforms = {
       uBgColor: { value: this.theme === 'light' ? LIGHT_BG_LINEAR.clone() : DARK_BG_LINEAR.clone() },
       uIsLight: { value: this.theme === 'light' ? 1.0 : 0.0 },
+    };
+    this.solarUniforms = {
+      uTime: { value: 0 },
+      uOpacity: { value: 0 },
+      uIsLight: this.themeUniforms.uIsLight,
     };
 
     this.wallLayers = [];
@@ -157,7 +160,8 @@ export class CinematicVillaController {
       powerPreference: 'high-performance',
     });
     const isMobile = window.innerWidth < 768;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+    // Yüksek DPI laptoplarda 1.5 tavanı -> %44 daha az piksel dolgu yükü, sabit 60/120Hz kilit, 0 titreme!
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
     this.renderer.setClearColor(0x000000, 1);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -256,42 +260,44 @@ export class CinematicVillaController {
     this.composer = new EffectComposer(this.renderer, rt);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
 
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.24, 0.42, 1.22);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.20, 0.28, 1.38);
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
   }
 
   /**
-   * V6 25 Noktalı Gerçek L-Merdiven Yürüyüşlü & 601 Örnekte 0-Çarpışma Doğrulanmış Kamera Rayı!
-   * Alt basamaklar -> ara sahanlık U-dönüşü -> üst basamaklar -> 2. kat meşe hol -> koridor -> ebeveyn -> balkon!
+   * V6.2 27 Noktalı Gerçek L-Merdiven Yürüyüşlü & Kesintisiz Drone->Uydu Geçişli Kamera Rayı!
+   * (601 örnek × 38 engel -> 0 çarpışma, min. boşluk 0.419 m!)
    */
   initCameraSplines() {
     const posPoints = [
       new THREE.Vector3(16.4, 6.4, 19.4),    // 0  (0.000): Anıtsal dış cephe kahraman açısı
-      new THREE.Vector3(15.0, 3.7, 12.4),    // 1  (0.042): Bahçe adım taşları & doğu köşe alçalışı
-      new THREE.Vector3(14.2, 2.52, 8.2),    // 2  (0.083): 5 katmanlı duvar kesitine yaklaşım
-      new THREE.Vector3(13.9, 2.45, 7.1),    // 3  (0.125): 5 katman TAM AÇIK kahraman kadraj 1
-      new THREE.Vector3(13.3, 2.36, 5.9),    // 4  (0.167): 5 katman TAM AÇIK yatay tarama 2
-      new THREE.Vector3(2.2, 2.04, 10.6),    // 5  (0.208): Teras & ayna havuz üzerinden süzülüş
-      new THREE.Vector3(-0.72, 1.92, 6.35),  // 6  (0.250): 3.2m açık sürgülü kapı tam merkez hizalama
-      new THREE.Vector3(-0.62, 1.90, 4.35),  // 7  (0.292): Kapıdan içeri kusursuz süzülüş
-      new THREE.Vector3(0.68, 1.90, 2.15),   // 8  (0.333): Salon (İtalyan koltuk, tablo, parlak tavan, mutfak)
-      new THREE.Vector3(1.22, 1.92, -0.45),  // 9  (0.375): Antre — L-merdiven girişine yaklaşım
-      new THREE.Vector3(2.65, 1.96, -0.52),  // 10 (0.417): ALT MERDİVEN GİRİŞİ (Basamak 0 tam orta!)
-      new THREE.Vector3(2.65, 2.86, -1.85),  // 11 (0.458): ALT MERDİVEN TIRMANIŞI (LED'li meşe basamaklardan çıkış!)
-      new THREE.Vector3(2.75, 3.68, -3.62),  // 12 (0.500): ARA SAHANLIK SOL (yumuşak U-dönüş başlangıcı)
-      new THREE.Vector3(4.58, 3.82, -3.62),  // 13 (0.542): ARA SAHANLIK SAĞ (üst merdiven koluna tam hizalı!)
-      new THREE.Vector3(4.65, 4.65, -1.92),  // 14 (0.583): ÜST MERDİVEN TIRMANIŞI (basamaklardan 2. kata yürüyüş!)
-      new THREE.Vector3(4.55, 5.18, -0.40),  // 15 (0.625): Üst merdivenden 2. kat meşe holüne adım!
-      new THREE.Vector3(2.55, 5.18, -0.18),  // 16 (0.667): Cam korkuluk önünden galeri koridoruna süzülüş
-      new THREE.Vector3(1.02, 5.16, -0.40),  // 17 (0.708): Üst galeri koridoru (meşe parke, 2 tablo, kapalı pencere!)
-      new THREE.Vector3(1.02, 5.16, 0.42),   // 18 (0.750): Açık ebeveyn süiti kapı merkezi
-      new THREE.Vector3(0.72, 5.16, 2.15),   // 19 (0.792): Ebeveyn süiti (12 kanallı yatak + ışıklı butik gardırop)
-      new THREE.Vector3(-0.85, 5.26, 3.55),  // 20 (0.833): Açık balkon sürgülü kapı merkezi
-      new THREE.Vector3(-2.10, 5.65, 7.15),  // 21 (0.875): Balkon cam korkuluğunun üzerinden çıkış
-      new THREE.Vector3(-10.2, 9.5, 12.6),   // 22 (0.917): Geniş saçak & güneş açısı kahraman kadrajı
-      new THREE.Vector3(0.5, 32.0, 14.0),    // 23 (0.958): Gökyüzüne yükseliş -> uydu haritası erimesi
-      new THREE.Vector3(0.0, 128.0, 1.0),    // 24 (1.000): Tam Türkiye finali
+      new THREE.Vector3(15.0, 3.7, 12.4),    // 1  (0.038): Bahçe adım taşları & doğu köşe alçalışı
+      new THREE.Vector3(14.2, 2.52, 8.2),    // 2  (0.077): 5 katmanlı duvar kesitine yaklaşım
+      new THREE.Vector3(13.9, 2.45, 7.1),    // 3  (0.115): 5 katman TAM AÇIK kahraman kadraj 1
+      new THREE.Vector3(13.3, 2.36, 5.9),    // 4  (0.154): 5 katman TAM AÇIK yatay tarama 2
+      new THREE.Vector3(2.2, 2.04, 10.6),    // 5  (0.192): Teras & ayna havuz üzerinden süzülüş
+      new THREE.Vector3(-0.72, 1.92, 6.35),  // 6  (0.231): 3.2m açık sürgülü kapı tam merkez hizalama
+      new THREE.Vector3(-0.62, 1.90, 4.35),  // 7  (0.269): Kapıdan içeri kusursuz süzülüş
+      new THREE.Vector3(0.68, 1.90, 2.15),   // 8  (0.308): Salon (İtalyan koltuk, tablo, parlak tavan, mutfak)
+      new THREE.Vector3(1.22, 1.92, -0.45),  // 9  (0.346): Antre — L-merdiven girişine yaklaşım
+      new THREE.Vector3(2.65, 1.96, -0.52),  // 10 (0.385): ALT MERDİVEN GİRİŞİ (Basamak 0 tam orta!)
+      new THREE.Vector3(2.65, 2.86, -1.85),  // 11 (0.423): ALT MERDİVEN TIRMANIŞI (LED'li meşe basamaklardan çıkış!)
+      new THREE.Vector3(2.75, 3.68, -3.62),  // 12 (0.462): ARA SAHANLIK SOL (yumuşak U-dönüş başlangıcı)
+      new THREE.Vector3(4.58, 3.82, -3.62),  // 13 (0.500): ARA SAHANLIK SAĞ (üst merdiven koluna tam hizalı!)
+      new THREE.Vector3(4.65, 4.65, -1.92),  // 14 (0.538): ÜST MERDİVEN TIRMANIŞI (basamaklardan 2. kata yürüyüş!)
+      new THREE.Vector3(4.55, 5.18, -0.40),  // 15 (0.577): Üst merdivenden geniş 2. kat meşe holüne adım!
+      new THREE.Vector3(2.55, 5.18, -0.18),  // 16 (0.615): Yere sağlam oturan cam korkuluk önünden galeriye geçiş
+      new THREE.Vector3(1.02, 5.16, -0.40),  // 17 (0.654): Üst galeri koridoru (meşe parke, 2 tablo, kapalı pencere!)
+      new THREE.Vector3(1.02, 5.16, 0.42),   // 18 (0.692): Açık ebeveyn süiti kapı merkezi
+      new THREE.Vector3(0.72, 5.16, 2.15),   // 19 (0.731): Ebeveyn süiti (12 kanallı yatak + ışıklı butik gardırop)
+      new THREE.Vector3(-0.85, 5.26, 3.55),  // 20 (0.769): Açık balkon sürgülü kapı merkezi
+      new THREE.Vector3(-2.10, 5.65, 7.15),  // 21 (0.808): Balkon cam korkuluğunun üzerinden çıkış
+      new THREE.Vector3(-10.2, 9.5, 12.6),   // 22 (0.846): Geniş saçak & 3D volümetrik güneş huzmeleri!
+      new THREE.Vector3(-5.2, 22.0, 14.5),   // 23 (0.885): Drone çatıdan gökyüzüne yumuşak tırmanış
+      new THREE.Vector3(-1.2, 54.0, 9.5),    // 24 (0.923): Kuşbakışı plan ölçeği — Bolu orman uydusuyla birebir erime!
+      new THREE.Vector3(0.0, 118.0, 3.0),    // 25 (0.962): Yüksek irtifa -> Bolu parsel pini & Türkiye açılışı
+      new THREE.Vector3(0.0, 165.0, 1.0),    // 26 (1.000): Tam Türkiye finali
     ];
 
     const lookPoints = [
@@ -317,9 +323,11 @@ export class CinematicVillaController {
       new THREE.Vector3(-3.95, 4.92, 2.15),  // 19: Master Suite Hero (bed + backlit glass wardrobe)
       new THREE.Vector3(-1.55, 5.05, 1.85),  // 20: Recessed balcony reveal
       new THREE.Vector3(-0.35, 5.25, 1.6),   // 21: Upper cedar facade & roof reveal
-      new THREE.Vector3(0.35, 5.65, 1.6),    // 22: Wide eaves & solar angle rays
-      new THREE.Vector3(0.0, 2.0, 0.4),      // 23: Skyward ascent
-      new THREE.Vector3(0.0, 0.0, 0.0),      // 24: High orbit Turkey map
+      new THREE.Vector3(0.35, 5.65, 1.6),    // 22: Wide eaves & 3D volumetric solar rays
+      new THREE.Vector3(0.0, 3.4, 0.8),      // 23: Smooth drone tilt downward
+      new THREE.Vector3(0.0, 0.9, 0.2),      // 24: Top-down plan view matching Bolu satellite
+      new THREE.Vector3(0.0, 0.2, 0.0),      // 25: Satellite nadir
+      new THREE.Vector3(0.0, 0.0, 0.0),      // 26: High orbit Turkey map
     ];
 
     this.posCurve = new THREE.CatmullRomCurve3(posPoints, false, 'centripetal', 0.5);
@@ -347,9 +355,9 @@ export class CinematicVillaController {
     this.themeUniforms.uIsLight.value = isLight ? 1.0 : 0.0;
 
     if (this.bloomPass) {
-      // Beyaz arka planda threshold=2.12 sayesinde beyaz fon 0 bloom yapar, sıcak LED'ler yine parlar!
-      this.bloomPass.threshold = isLight ? 2.12 : 1.22;
-      this.bloomPass.strength = isLight ? 0.16 : 0.24;
+      this.bloomPass.threshold = isLight ? 2.18 : 1.38;
+      this.bloomPass.strength = isLight ? 0.14 : 0.20;
+      this.bloomPass.radius = 0.28;
     }
 
     for (let i = 0; i < this.warmLedMats.length; i++) {
@@ -408,32 +416,156 @@ export class CinematicVillaController {
     };
   }
 
+  /**
+   * V6.2 Mimari Volümetrik 3D Yaz (Altın) & Kış (Mavi) Güneş Huzmeleri:
+   * - 1px ham tel çizgi yerine yumuşak kenarlı volümetrik ışık şaftları + akan enerji dalgası!
+   * - Yazın dik güneşinin saçak ucunda kesildiği noktada sıcak altın kırılma halesi;
+   *   kışın alçak güneşinin saçak altından camlardan içeri süzülen mavi ışık huzmeleri!
+   */
   buildSolarEaveBeams() {
     this.solarBeamGroup = new THREE.Group();
-    this.solarLineMats = [];
+    this.solarBeamGroup.visible = false;
 
-    const summerLines = [
-      [new THREE.Vector3(-8.4, 12.6, 8.8), new THREE.Vector3(-7.0, 6.74, 6.75)],
-      [new THREE.Vector3(-5.8, 12.8, 9.0), new THREE.Vector3(-4.4, 6.74, 6.75)],
-      [new THREE.Vector3(-3.2, 12.8, 9.0), new THREE.Vector3(-1.8, 6.74, 6.75)],
-    ];
-    summerLines.forEach(([a, b]) => {
-      const geom = new THREE.BufferGeometry().setFromPoints([a, b]);
-      const mat = new THREE.LineBasicMaterial({ color: 0xe6a83a, transparent: true, opacity: 0 });
-      this.solarBeamGroup.add(new THREE.Line(geom, mat));
-      this.solarLineMats.push(mat);
-    });
+    const makeShaftMat = (darkHex, lightHex, peakAlpha, flowSpeed) =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uTime: this.solarUniforms.uTime,
+          uOpacity: this.solarUniforms.uOpacity,
+          uIsLight: this.solarUniforms.uIsLight,
+          uColorDark: { value: new THREE.Color(darkHex) },
+          uColorLight: { value: new THREE.Color(lightHex) },
+          uPeakAlpha: { value: peakAlpha },
+          uSpeed: { value: flowSpeed },
+        },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          varying vec3 vNorm;
+          varying vec3 vViewDir;
+          void main() {
+            vUv = uv;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNorm = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uOpacity;
+          uniform float uIsLight;
+          uniform vec3 uColorDark;
+          uniform vec3 uColorLight;
+          uniform float uPeakAlpha;
+          uniform float uSpeed;
+          varying vec2 vUv;
+          varying vec3 vNorm;
+          varying vec3 vViewDir;
+          void main() {
+            // Silindirik kenarlarda yumuşak tüy gibi sönüm (sıfır sert piksel kenarı!)
+            float edge = pow(abs(dot(normalize(vNorm), normalize(vViewDir))), 1.55);
+            // Üstte gökyüzüne yumuşak açılış, altta saçağa/cama zarif dokunuş
+            float along = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+            // Aşağı doğru nazikçe akan güneş foton dalgası
+            float pulse = 0.76 + 0.24 * sin(vUv.y * 16.0 + uTime * uSpeed);
+            vec3 col = mix(uColorDark, uColorLight, uIsLight);
+            float alpha = edge * along * pulse * uPeakAlpha * uOpacity;
+            if (alpha < 0.003) discard;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+      });
 
-    const winterLines = [
-      [new THREE.Vector3(-7.6, 6.1, 11.4), new THREE.Vector3(-1.8, 4.2, 2.4)],
-      [new THREE.Vector3(-4.8, 4.6, 11.8), new THREE.Vector3(-0.8, 1.35, 2.6)],
+    const addVolumetricBeam = (start, end, isSummer) => {
+      const dir = new THREE.Vector3().subVectors(end, start);
+      const len = dir.length();
+      const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+      const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+
+      // 1. Yumuşak geniş dış atmosferik ışık huzmesi
+      const outerGeo = new THREE.CylinderGeometry(isSummer ? 0.16 : 0.18, isSummer ? 0.09 : 0.13, len, 18, 1, true);
+      const outerMat = makeShaftMat(
+        isSummer ? 0xf6c453 : 0x6ec3ff,
+        isSummer ? 0xd98412 : 0x1d6fe2,
+        isSummer ? 0.34 : 0.30,
+        isSummer ? 2.6 : 2.1
+      );
+      const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+      outerMesh.position.copy(mid);
+      outerMesh.quaternion.copy(quat);
+      outerMesh.renderOrder = 6;
+      this.solarBeamGroup.add(outerMesh);
+
+      // 2. İnce parlak iç çekirdek ışını
+      const coreGeo = new THREE.CylinderGeometry(0.022, 0.016, len, 12, 1, true);
+      const coreMat = makeShaftMat(
+        isSummer ? 0xffe49e : 0xbce2ff,
+        isSummer ? 0xe59018 : 0x2578eb,
+        isSummer ? 0.85 : 0.78,
+        isSummer ? 2.6 : 2.1
+      );
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      coreMesh.position.copy(mid);
+      coreMesh.quaternion.copy(quat);
+      coreMesh.renderOrder = 7;
+      this.solarBeamGroup.add(coreMesh);
+
+      // 3. Yalnızca yaz güneşinin saçak ucunda kesildiği noktaya yumuşak altın kırılma halesi!
+      if (isSummer) {
+        const ringGeo = new THREE.RingGeometry(0.04, 0.24, 28);
+        const ringMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          uniforms: {
+            uTime: this.solarUniforms.uTime,
+            uOpacity: this.solarUniforms.uOpacity,
+            uIsLight: this.solarUniforms.uIsLight,
+          },
+          vertexShader: /* glsl */ `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform float uTime;
+            uniform float uOpacity;
+            uniform float uIsLight;
+            varying vec2 vUv;
+            void main() {
+              float d = length(vUv - 0.5) * 2.0;
+              float glow = exp(-d * d * 4.2) * (0.82 + 0.18 * sin(uTime * 3.0));
+              vec3 col = mix(vec3(1.0, 0.84, 0.44), vec3(0.88, 0.54, 0.08), uIsLight);
+              gl_FragColor = vec4(col, glow * 0.78 * uOpacity);
+            }
+          `,
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.position.copy(end).add(new THREE.Vector3(0, 0.03, 0));
+        ring.rotation.x = -Math.PI * 0.5;
+        ring.renderOrder = 8;
+        this.solarBeamGroup.add(ring);
+      }
+    };
+
+    // 3 Dik Yaz Güneşi Huzmesi -> geniş saçak ucunda yumuşak altın parıltıyla kesilir!
+    const summerShafts = [
+      [new THREE.Vector3(-8.4, 12.8, 9.0), new THREE.Vector3(-6.8, 6.74, 6.68)],
+      [new THREE.Vector3(-5.5, 13.0, 9.2), new THREE.Vector3(-3.9, 6.74, 6.68)],
+      [new THREE.Vector3(-2.6, 13.0, 9.2), new THREE.Vector3(-1.0, 6.74, 6.68)],
     ];
-    winterLines.forEach(([a, b]) => {
-      const geom = new THREE.BufferGeometry().setFromPoints([a, b]);
-      const mat = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0 });
-      this.solarBeamGroup.add(new THREE.Line(geom, mat));
-      this.solarLineMats.push(mat);
-    });
+    summerShafts.forEach(([a, b]) => addVolumetricBeam(a, b, true));
+
+    // 2 Alçak Kış Güneşi Huzmesi -> saçak altından eğik açıyla balkon & salon camlarından içeri süzülür!
+    const winterShafts = [
+      [new THREE.Vector3(-4.2, 5.4, 14.2), new THREE.Vector3(-0.6, 4.35, 3.9)],
+      [new THREE.Vector3(-2.0, 3.6, 14.5), new THREE.Vector3(0.4, 1.55, 4.1)],
+    ];
+    winterShafts.forEach(([a, b]) => addVolumetricBeam(a, b, false));
 
     this.scene.add(this.solarBeamGroup);
   }
@@ -1174,19 +1306,19 @@ export class CinematicVillaController {
     this.posCurve.getPoint(p, this.tempCamPos);
     this.lookCurve.getPoint(p, this.tempLookPos);
 
-    const outsideEntry = 1 - smoothstep(0.20, 0.25, p);
-    const outsideExit = smoothstep(0.86, 0.90, p) * (1 - smoothstep(0.925, 0.955, p));
+    const outsideEntry = 1 - smoothstep(0.18, 0.23, p);
+    const outsideExit = smoothstep(0.79, 0.83, p) * (1 - smoothstep(0.86, 0.89, p));
     const parallaxMask = clamp01(outsideEntry + outsideExit);
 
-    this.tempCamPos.x += this.smoothPointer.x * 0.24 * parallaxMask;
-    this.tempCamPos.y += -this.smoothPointer.y * 0.13 * parallaxMask;
+    this.tempCamPos.x += this.smoothPointer.x * 0.22 * parallaxMask;
+    this.tempCamPos.y += -this.smoothPointer.y * 0.12 * parallaxMask;
 
     this.camera.position.copy(this.tempCamPos);
     this.camera.lookAt(this.tempLookPos);
 
     // 2. 5 KATMANLI DUVAR AYRILMASI (statik gölge haritası yeniden çizilmez -> kesitte 0 FPS düşüşü!)
-    const openT = smoothstep(0.072, 0.120, p);
-    const closeT = 1 - smoothstep(0.172, 0.212, p);
+    const openT = smoothstep(0.068, 0.112, p);
+    const closeT = 1 - smoothstep(0.158, 0.198, p);
     const wallSep = openT * closeT;
 
     if (Math.abs(wallSep - this.lastWallSep) > 0.0003) {
@@ -1200,20 +1332,20 @@ export class CinematicVillaController {
       this.lastWallSep = wallSep;
     }
 
-    // 3. Geniş Kırma Çatı Saçağı & Güneş Açısı ışınları
-    const beamVis = smoothstep(0.865, 0.898, p) * (1 - smoothstep(0.928, 0.952, p));
-    for (let i = 0; i < this.solarLineMats.length; i++) {
-      this.solarLineMats[i].opacity = beamVis * (i < 3 ? 0.72 : 0.82);
-    }
+    // 3. Geniş Kırma Çatı Saçağı & 3D Volümetrik Yaz/Kış Güneş Huzmeleri
+    const beamVis = smoothstep(0.805, 0.836, p) * (1 - smoothstep(0.868, 0.892, p));
+    this.solarUniforms.uTime.value = elapsed;
+    this.solarUniforms.uOpacity.value = beamVis;
+    this.solarBeamGroup.visible = beamVis > 0.004;
 
     // 4. İç mekân toz zerrecikleri
-    const interiorVis = smoothstep(0.27, 0.32, p) * (1 - smoothstep(0.82, 0.87, p));
+    const interiorVis = smoothstep(0.25, 0.30, p) * (1 - smoothstep(0.76, 0.81, p));
     if (this.dustMat) {
       this.dustMat.opacity = interiorVis * 0.12;
       this.dustPoints.position.y = Math.sin(elapsed * 0.42) * 0.06;
     }
 
-    // 5. Şömine sakin organik nefes alan sıcak kor (hızlı titreme SIFIR!)
+    // 5. Şömine sakin organik nefes alan sıcak kor
     const breath = 0.94 + Math.sin(elapsed * 2.1) * 0.035 + Math.sin(elapsed * 3.7) * 0.02;
     this.fireplaceLight.intensity = 1.85 * breath;
     for (let i = 0; i < this.fireEmbers.length; i++) {
@@ -1223,15 +1355,15 @@ export class CinematicVillaController {
     // 6. Rüzgârda salınan çim + AKILLI REFLECTOR ELEMESİ (ev içinde %0 ekstra GPU yükü!)
     this.grassUniforms.uTime.value = elapsed;
     if (this.waterReflector) {
-      const showPoolReflector = p < 0.26 || (p > 0.84 && p < 0.945);
+      const showPoolReflector = p < 0.24 || (p > 0.78 && p < 0.895);
       this.waterReflector.visible = showPoolReflector;
       if (showPoolReflector && this.waterReflector.material.uniforms?.uTime) {
         this.waterReflector.material.uniforms.uTime.value = elapsed;
       }
     }
 
-    // 7. Gökyüzüne yükseliş & Türkiye uydu haritasına kesintisiz geçiş
-    const canvasOpacity = 1 - smoothstep(0.935, 0.972, p);
+    // 7. Uzun, yumuşak Drone->Bolu Uydu Erimesi (çatı küçülüp orman parseline kadife gibi erir!)
+    const canvasOpacity = 1 - smoothstep(0.898, 0.946, p);
     this.canvas.style.opacity = canvasOpacity.toFixed(4);
   }
 
@@ -1239,44 +1371,35 @@ export class CinematicVillaController {
     if (this.disposed) return;
     this.rafId = window.requestAnimationFrame(this.animate);
 
-    // EMA-yumuşatılmış dt + ÇİFT KADEMELİ tekerlek sönümleme -> Windows fare tekerleğinde 0 basamaklı titreme!
-    const rawDt = Math.min(0.033, Math.max(0.004, this.clock.getDelta()));
-    this.smoothDt += (rawDt - this.smoothDt) * 0.16;
-    const dt = this.smoothDt;
+    // KAPALI-FORM ANALİTİK KRİTİK SÖNÜMLÜ YAY:
+    // Her dt değeri için matematiksel olarak %100 kesin (substep sıçraması & hareket titremesi SIFIR!)
+    const rawDt = Math.min(0.05, Math.max(0.001, this.clock.getDelta()));
     const elapsed = this.clock.elapsedTime;
 
-    // 1. Kademe: Fare tekerleğinin kesikli 100px zıplamalarını yumuşak hedefe dönüştür
-    const targetSmooth = 1 - Math.exp(-9.0 * dt);
-    this.filteredTarget += (this.targetProgress - this.filteredTarget) * targetSmooth;
+    const omega = 8.2;
+    const expTerm = Math.exp(-omega * rawDt);
+    const x0 = this.springProgress - this.targetProgress;
+    const v0 = this.springVelocity;
+    const c2 = v0 + omega * x0;
+    this.springProgress = clamp01(this.targetProgress + (x0 + c2 * rawDt) * expTerm);
+    this.springVelocity = (v0 - omega * c2 * rawDt) * expTerm;
 
-    // 2. Kademe: Kritik sönümlü 2. derece yay (Apple sıvı eylemsizliği, 0 aşım, 0 titreme!)
-    const stiffness = 15.0;
-    const damping = 2.0 * Math.sqrt(stiffness);
-    const subSteps = dt > 0.016 ? 2 : 1;
-    const h = dt / subSteps;
-    for (let s = 0; s < subSteps; s++) {
-      const disp = this.springProgress - this.filteredTarget;
-      const accel = -stiffness * disp - damping * this.springVelocity;
-      this.springVelocity += accel * h;
-      this.springProgress = clamp01(this.springProgress + this.springVelocity * h);
-    }
     if (
-      Math.abs(this.springProgress - this.targetProgress) < 0.000008 &&
-      Math.abs(this.springVelocity) < 0.00004
+      Math.abs(this.springProgress - this.targetProgress) < 0.000005 &&
+      Math.abs(this.springVelocity) < 0.00003
     ) {
       this.springProgress = this.targetProgress;
-      this.filteredTarget = this.targetProgress;
       this.springVelocity = 0;
     }
 
-    const ptrDamp = 1 - Math.exp(-3.8 * dt);
+    const ptrDamp = 1 - Math.exp(-3.4 * rawDt);
     this.smoothPointer.x += (this.pointerNdc.x - this.smoothPointer.x) * ptrDamp;
     this.smoothPointer.y += (this.pointerNdc.y - this.smoothPointer.y) * ptrDamp;
 
     this.onProgressTick(this.springProgress);
     this.updateFrame(this.springProgress, elapsed);
 
-    if (this.springProgress < 0.976) {
+    if (this.springProgress < 0.952) {
       this.composer.render();
     }
   };

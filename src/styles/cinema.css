@@ -117,10 +117,10 @@
 }
 
 @layer stage {
-  /* 1360vh sinematik kaydırma rayı — gerçek L-merdiven tırmanışı + tüm odalar için rahat akış */
+  /* 1460vh sinematik kaydırma rayı — L-merdiven tırmanışı + uzun drone->Türkiye uydu geçişi! */
   .cinema-track {
     position: relative;
-    block-size: 1360vh;
+    block-size: 1460vh;
     inline-size: 100%;
     background: var(--bg-void);
   }
@@ -181,7 +181,7 @@
     inline-size: min(90vw, 46rem);
     display: grid;
     gap: 0.75rem;
-    will-change: opacity, transform, filter;
+    will-change: opacity, transform;
   }
 
   .story-beat::before {
@@ -453,12 +453,14 @@
   }
 
   :root[data-theme='light'] .story-beat--exterior::before {
+    inset: -1.5rem -2.2rem;
     background: radial-gradient(
-      ellipse 74% 70% at 50% 52%,
-      rgba(245, 245, 247, 0.94) 0%,
-      rgba(245, 245, 247, 0.58) 54%,
-      transparent 80%
+      ellipse 68% 64% at 50% 52%,
+      rgba(245, 245, 247, 0.72) 0%,
+      rgba(245, 245, 247, 0.34) 48%,
+      transparent 74%
     );
+    filter: blur(13px);
   }
 
   :root[data-theme='light'] .story-beat--exterior .story-eyebrow {

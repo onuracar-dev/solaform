@@ -12,16 +12,15 @@ function beatEnvelope(p, inStart, inEnd, outStart, outEnd) {
   const fadeIn = smoothstep(inStart, inEnd, p);
   const fadeOut = outEnd >= 1.0 ? 1 : 1 - smoothstep(outStart, outEnd, p);
   const alpha = fadeIn * fadeOut;
-  const yShift = (1 - fadeIn) * 24 - (1 - fadeOut) * 16;
-  const blur = (1 - alpha) * 6;
-  return { alpha, yShift, blur };
+  const yShift = (1 - fadeIn) * 22 - (1 - fadeOut) * 14;
+  return { alpha, yShift };
 }
 
-// V6 25-noktalı gerçek L-merdiven çıkış spline'ıyla birebir senkron hikâye aralıkları
+// V6.2 27-noktalı spline + yumuşak drone->uydu Türkiye geçişiyle birebir senkron hikâye aralıkları
 const STORY_BEATS = [
   {
     id: 'hero',
-    range: [-0.05, 0.0, 0.04, 0.082],
+    range: [-0.05, 0.0, 0.036, 0.074],
     align: 'bottom-center',
     eyebrow: 'SOLAFORM',
     headline: 'Arazinize göre doğan mimari.',
@@ -31,7 +30,7 @@ const STORY_BEATS = [
   },
   {
     id: 'wall',
-    range: [0.090, 0.125, 0.172, 0.210],
+    range: [0.082, 0.116, 0.158, 0.194],
     align: 'left',
     eyebrow: 'KATMANLI YAPI',
     headline: 'İstediğiniz duvarı, katmanına kadar.',
@@ -41,7 +40,7 @@ const STORY_BEATS = [
   },
   {
     id: 'ground',
-    range: [0.275, 0.312, 0.382, 0.415],
+    range: [0.252, 0.288, 0.354, 0.386],
     align: 'right',
     eyebrow: 'ZEMİN KAT · YAŞAM ALANI',
     headline: 'Her odada iklime uyumlu konfor.',
@@ -50,7 +49,7 @@ const STORY_BEATS = [
   },
   {
     id: 'upper',
-    range: [0.640, 0.680, 0.795, 0.835],
+    range: [0.592, 0.630, 0.735, 0.772],
     align: 'left',
     eyebrow: 'ÜST KAT · 4+1 DUBLEKS',
     headline: 'Aileniz için yaşayan mekânlar.',
@@ -59,7 +58,7 @@ const STORY_BEATS = [
   },
   {
     id: 'eaves',
-    range: [0.862, 0.892, 0.925, 0.946],
+    range: [0.802, 0.832, 0.866, 0.892],
     align: 'top-left',
     eyebrow: 'GÜNEŞ AÇISI & SAÇAK',
     headline: 'Size en uygun saçağı.',
@@ -68,7 +67,7 @@ const STORY_BEATS = [
   },
   {
     id: 'turkey',
-    range: [0.938, 0.955, 0.972, 0.985],
+    range: [0.900, 0.925, 0.954, 0.972],
     align: 'bottom-center',
     eyebrow: 'EĞİM · RÜZGAR · GÜNEŞ · TOPOGRAFİ',
     headline: 'Türkiye’nin neresinde olursanız olun.',
@@ -77,7 +76,7 @@ const STORY_BEATS = [
   },
   {
     id: 'finale',
-    range: [0.974, 0.988, 1.05, 1.10],
+    range: [0.962, 0.980, 1.05, 1.10],
     align: 'center',
     eyebrow: 'SOLAFORM',
     headlineDim: 'Bunların hepsini siz düşünmeyin.',
@@ -150,12 +149,11 @@ export default function App() {
         if (!node) continue;
         const beat = STORY_BEATS[i];
         const [a, b, c, d] = beat.range;
-        const { alpha, yShift, blur } = beatEnvelope(p, a, b, c, d);
+        const { alpha, yShift } = beatEnvelope(p, a, b, c, d);
 
         if (alpha < 0.001) {
           if (!beatHiddenRef.current[i]) {
             node.style.opacity = '0';
-            node.style.filter = 'none';
             beatHiddenRef.current[i] = true;
           }
           continue;
@@ -163,7 +161,6 @@ export default function App() {
 
         beatHiddenRef.current[i] = false;
         node.style.opacity = alpha.toFixed(4);
-        node.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
 
         if (beat.align === 'center') {
           node.style.transform = `translate3d(-50%, calc(-50% + ${yShift.toFixed(1)}px), 0)`;
