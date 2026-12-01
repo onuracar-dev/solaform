@@ -1076,13 +1076,13 @@ export class CinematicVillaController {
 
       if (name.startsWith('Glass_') || parentName.startsWith('Glass_')) {
         node.material = new THREE.MeshPhysicalMaterial({
-          color: 0xcfe4f7,
-          roughness: 0.04,
-          metalness: 0.08,
+          color: 0xd8eaf8,
+          roughness: 0.055,
+          metalness: 0.04,
           transparent: true,
-          opacity: 0.16,
-          reflectivity: 0.96,
-          envMapIntensity: 1.55,
+          opacity: 0.12,
+          reflectivity: 0.88,
+          envMapIntensity: 0.85,
           depthWrite: false,
           side: THREE.DoubleSide,
         });
