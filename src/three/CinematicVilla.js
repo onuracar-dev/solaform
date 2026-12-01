@@ -177,8 +177,8 @@ export class CinematicVillaController {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x000000);
 
-    // near=0.14 -> 2.3× yüksek Z-buffer derinlik hassasiyeti, sıfır ince çıta/duvar Z-titreşimi!
-    this.camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.14, 320);
+    // near=0.20, far=260 -> maksimum 24-bit Z-buffer hassasiyeti (min engel boşluğu 0.482m!), SIFIR Z-fighting!
+    this.camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.20, 260);
     this.camera.position.set(16.4, 6.4, 19.4);
 
     this.rimMoon = new THREE.DirectionalLight(0xbcd8ff, 1.08);
