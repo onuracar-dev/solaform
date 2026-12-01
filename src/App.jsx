@@ -24,7 +24,7 @@ function beatEnvelope(p, inStart, inEnd, outStart, outEnd) {
 const STORY_BEATS = [
   {
     id: 'hero',
-    range: [-0.05, 0.0, 0.05, 0.105],
+    range: [-0.05, 0.0, 0.045, 0.095],
     align: 'bottom-center',
     eyebrow: 'SOLAFORM',
     headline: 'Arazinize göre doğan mimari.',
@@ -33,7 +33,7 @@ const STORY_BEATS = [
   },
   {
     id: 'wall',
-    range: [0.135, 0.185, 0.265, 0.315],
+    range: [0.105, 0.145, 0.195, 0.240],
     align: 'left',
     eyebrow: 'KATMANLI YAPI',
     headline: 'İstediğiniz duvarı, katmanına kadar.',
@@ -42,7 +42,7 @@ const STORY_BEATS = [
   },
   {
     id: 'ground',
-    range: [0.355, 0.40, 0.475, 0.52],
+    range: [0.315, 0.355, 0.440, 0.485],
     align: 'right',
     eyebrow: 'ZEMİN KAT · YAŞAM ALANI',
     headline: 'Her odada iklime uyumlu konfor.',
@@ -50,7 +50,7 @@ const STORY_BEATS = [
   },
   {
     id: 'upper',
-    range: [0.545, 0.59, 0.655, 0.695],
+    range: [0.565, 0.605, 0.720, 0.765],
     align: 'left',
     eyebrow: 'ÜST KAT · 4+1 DUBLEKS',
     headline: 'Aileniz için yaşayan mekânlar.',
@@ -58,7 +58,7 @@ const STORY_BEATS = [
   },
   {
     id: 'eaves',
-    range: [0.715, 0.75, 0.805, 0.84],
+    range: [0.790, 0.825, 0.870, 0.898],
     align: 'top-left',
     eyebrow: 'GÜNEŞ AÇISI & SAÇAK',
     headline: 'Size en uygun saçağı.',
@@ -66,7 +66,7 @@ const STORY_BEATS = [
   },
   {
     id: 'turkey',
-    range: [0.845, 0.88, 0.92, 0.945],
+    range: [0.892, 0.918, 0.948, 0.968],
     align: 'bottom-center',
     eyebrow: 'EĞİM · RÜZGAR · GÜNEŞ · TOPOGRAFİ',
     headline: 'Türkiye’nin neresinde olursanız olun.',
@@ -74,7 +74,7 @@ const STORY_BEATS = [
   },
   {
     id: 'finale',
-    range: [0.935, 0.968, 1.05, 1.10],
+    range: [0.956, 0.978, 1.05, 1.10],
     align: 'center',
     eyebrow: 'SOLAFORM',
     headlineDim: 'Bunların hepsini siz düşünmeyin.',
