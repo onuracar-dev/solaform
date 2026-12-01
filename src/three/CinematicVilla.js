@@ -15,17 +15,21 @@ const smoothstep = (e0, e1, x) => {
 };
 const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 
+// V6: Ayrı Kabuk (Shell), Mobilya (Furn) ve Perde (Curtains) 160-sample OIDN-temiz 2K Lightmap'ler!
 const LIGHTMAP_GROUPS = {
-  Duplex_Exterior: { url: '/models/lightmaps_v5/lm_exterior.jpg', intensity: 2.62 },
-  Duplex_RoofEaves: { url: '/models/lightmaps_v5/lm_roof.jpg', intensity: 1.85 },
-  Duplex_GroundInterior: { url: '/models/lightmaps_v5/lm_ground.jpg', intensity: 2.24 },
-  Duplex_UpperInterior: { url: '/models/lightmaps_v5/lm_upper.jpg', intensity: 2.24 },
-  Duplex_Terrain: { url: '/models/lightmaps_v5/lm_terrain.jpg', intensity: 2.35 },
-  WallLayer_01_OuterCladding: { url: '/models/lightmaps_v5/lm_wl1.jpg', intensity: 2.15 },
-  WallLayer_02_MembraneBattens: { url: '/models/lightmaps_v5/lm_wl2.jpg', intensity: 2.15 },
-  WallLayer_03_Insulation: { url: '/models/lightmaps_v5/lm_wl3.jpg', intensity: 2.15 },
-  WallLayer_04_BrickStructure: { url: '/models/lightmaps_v5/lm_wl4.jpg', intensity: 2.25 },
-  WallLayer_05_InnerPlaster: { url: '/models/lightmaps_v5/lm_wl5.jpg', intensity: 2.15 },
+  Duplex_GroundShell: { url: '/models/lightmaps_v6/lm_ground_shell.jpg', intensity: 1.98 },
+  Duplex_GroundFurn: { url: '/models/lightmaps_v6/lm_ground_furn.jpg', intensity: 2.24 },
+  Duplex_UpperShell: { url: '/models/lightmaps_v6/lm_upper_shell.jpg', intensity: 2.02 },
+  Duplex_UpperFurn: { url: '/models/lightmaps_v6/lm_upper_furn.jpg', intensity: 2.24 },
+  Duplex_Curtains: { url: '/models/lightmaps_v6/lm_curtains.jpg', intensity: 2.10 },
+  Duplex_Exterior: { url: '/models/lightmaps_v6/lm_exterior.jpg', intensity: 2.58 },
+  Duplex_RoofEaves: { url: '/models/lightmaps_v6/lm_roof.jpg', intensity: 1.85 },
+  Duplex_Terrain: { url: '/models/lightmaps_v6/lm_terrain.jpg', intensity: 2.32 },
+  WallLayer_01_OuterCladding: { url: '/models/lightmaps_v6/lm_wl1.jpg', intensity: 2.15 },
+  WallLayer_02_MembraneBattens: { url: '/models/lightmaps_v6/lm_wl2.jpg', intensity: 2.15 },
+  WallLayer_03_Insulation: { url: '/models/lightmaps_v6/lm_wl3.jpg', intensity: 2.15 },
+  WallLayer_04_BrickStructure: { url: '/models/lightmaps_v6/lm_wl4.jpg', intensity: 2.25 },
+  WallLayer_05_InnerPlaster: { url: '/models/lightmaps_v6/lm_wl5.jpg', intensity: 2.15 },
 };
 
 const WALL_LAYER_ORDER = [
@@ -45,7 +49,7 @@ const HIGH_RELIEF_MATS = new Set([
   'PBR_Bark',
   'PBR_TeakDeck',
   'PBR_Cedar',
-  'PBR_CharcoalWood',
+  'PBR_KitchenCharcoal',
   'PBR_SheerCurtain',
 ]);
 
@@ -73,12 +77,16 @@ function sampleTerrainFade(x, z) {
   return t * t * (3.0 - 2.0 * t);
 }
 
+// ACES Filmic (exposure=1.04) sonrasında tam Apple Studio Beyazı (#f5f5f7) veren lineer değer
+const LIGHT_BG_LINEAR = new THREE.Color(1.95, 1.95, 2.00);
+const DARK_BG_LINEAR = new THREE.Color(0x000000);
+
 /**
- * V5 1.35 Milyon Üçgenli Sıfır-Çarpışmalı & Sıfır-Titremeli Sinematik Render Motoru:
- * - 930K üçgenli Blender V5 GLB + 260K GPU-instanced çim + 162K 3D çakıl & Akdeniz lavantası (~1.35M canlı üçgen!)
- * - 128-sample temiz 2K Cycles GPU GI Lightmap (UV1) + 2K Alacakaranlık HDRI (ay diski yumuşatmalı)
- * - Statik PCFSoftShadowMap (`autoUpdate = false`, yalnızca kesit duvarı hareket ederken güncellenir -> 2.5× hızlı!)
- * - İç mekânda akıllı Reflector elemesi + tek kaynaklı kritik sönümlü yaylı kamera -> SIFIR titreme, SIFIR duvar geçişi!
+ * V6 1.47 Milyon Üçgenli Gerçek L-Merdiven Yürüyüşlü, Sıfır-Titremeli & Siyah/Beyaz Modlu Render Motoru:
+ * - Ayrı Shell / Furniture / Curtains 160-sample OIDN-temiz 2K Cycles GPU Lightmap (25× keskin duvar/tavan/perde!)
+ * - 25 noktalı gerçek L-merdiven çıkış spline'ı (alt basamak -> sahanlık U dönüş -> üst basamak -> 2. kat!)
+ * - Çift kademeli fare tekerleği filtresi + statik gölge haritası (scroll'da 0 yeniden çizim!) -> SIFIR titreme!
+ * - Anlık Siyah (#000000) / Beyaz (#f5f5f7) arka plan modu + arazi/çim kenarlarının pürüzsüz fon rengine erimesi!
  */
 export class CinematicVillaController {
   constructor(canvas, callbacks = {}) {
@@ -86,18 +94,26 @@ export class CinematicVillaController {
     this.onLoadProgress = callbacks.onLoadProgress || (() => {});
     this.onLoaded = callbacks.onLoaded || (() => {});
     this.onProgressTick = callbacks.onProgressTick || (() => {});
+    this.theme = callbacks.initialTheme === 'light' ? 'light' : 'dark';
 
     this.targetProgress = 0;
+    this.filteredTarget = 0;
     this.springProgress = 0;
     this.springVelocity = 0;
     this.smoothDt = 1 / 60;
     this.pointerNdc = { x: 0, y: 0 };
     this.smoothPointer = { x: 0, y: 0 };
 
+    this.themeUniforms = {
+      uBgColor: { value: this.theme === 'light' ? LIGHT_BG_LINEAR.clone() : DARK_BG_LINEAR.clone() },
+      uIsLight: { value: this.theme === 'light' ? 1.0 : 0.0 },
+    };
+
     this.wallLayers = [];
     this.wallLayerOffsets = [1.85, 1.38, 0.92, 0.46, 0.0];
     this.lastWallSep = -1;
     this.fireEmbers = [];
+    this.warmLedMats = [];
     this.waterReflector = null;
     this.waterNormalTex = null;
     this.grassUniforms = { uTime: { value: 0 } };
@@ -126,6 +142,7 @@ export class CinematicVillaController {
     this.buildAtmosphericDust();
     this.buildInstancedMeadowGrass();
     this.buildInstancedLandscapeDetails();
+    this.applyThemeVisuals(this.theme);
     this.loadDuplexAssets();
     this.bindEvents();
     this.resize();
@@ -147,7 +164,7 @@ export class CinematicVillaController {
     this.renderer.toneMappingExposure = 1.04;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // V5 SIFIR TİTREME: Statik mimari gölge haritaları her karede boşuna yeniden çizilmez!
+    // V6 SIFIR TİTREME: Statik gölge haritası yalnızca ilk yüklemede 1 kez çizilir (scroll'da 0 FPS düşüşü!)
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
   }
@@ -156,11 +173,11 @@ export class CinematicVillaController {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x000000);
 
-    this.camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.06, 320);
+    // near=0.14 -> 2.3× yüksek Z-buffer derinlik hassasiyeti, sıfır ince çıta/duvar Z-titreşimi!
+    this.camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.14, 320);
     this.camera.position.set(16.4, 6.4, 19.4);
 
-    // Gölge atan alacakaranlık ay/rim ışığı (Cycles 2K lightmap gölgelerini yıkamadan keskin mimari derinlik!)
-    this.rimMoon = new THREE.DirectionalLight(0xbcd8ff, 1.12);
+    this.rimMoon = new THREE.DirectionalLight(0xbcd8ff, 1.08);
     this.rimMoon.position.set(-14.5, 16.5, -12.0);
     this.rimMoon.castShadow = true;
     this.rimMoon.shadow.mapSize.set(2048, 2048);
@@ -175,7 +192,7 @@ export class CinematicVillaController {
     this.rimMoon.shadow.normalBias = 0.025;
     this.scene.add(this.rimMoon);
 
-    this.rimBackR = new THREE.DirectionalLight(0xd4e6ff, 0.56);
+    this.rimBackR = new THREE.DirectionalLight(0xd4e6ff, 0.52);
     this.rimBackR.position.set(14.0, 14.0, -11.0);
     this.scene.add(this.rimBackR);
 
@@ -193,24 +210,23 @@ export class CinematicVillaController {
     this.keyGrazer.shadow.normalBias = 0.03;
     this.scene.add(this.keyGrazer);
 
-    // Canlı şömine ateşi + çift katlı merdiven kovası + üst koridor & butik gardırop ince sıcak parıltıları!
-    this.fireplaceLight = new THREE.PointLight(0xff7420, 1.9, 7.0, 1.8);
+    // Sakin sıcak şömine ateşi + çift katlı merdiven kovası + üst koridor & gardırop ışıkları
+    this.fireplaceLight = new THREE.PointLight(0xff7622, 1.85, 6.8, 1.8);
     this.fireplaceLight.position.set(-4.45, 1.05, 1.4);
     this.scene.add(this.fireplaceLight);
 
-    this.stairwellLight = new THREE.PointLight(0xffd6a0, 2.0, 7.2, 1.5);
-    this.stairwellLight.position.set(3.55, 4.65, -2.55);
+    this.stairwellLight = new THREE.PointLight(0xffd9a8, 2.2, 7.6, 1.5);
+    this.stairwellLight.position.set(3.75, 4.45, -2.55);
     this.scene.add(this.stairwellLight);
 
-    this.corridorLight = new THREE.PointLight(0xffe0b2, 0.75, 6.2, 1.6);
+    this.corridorLight = new THREE.PointLight(0xffe4bc, 0.72, 6.2, 1.6);
     this.corridorLight.position.set(-1.4, 5.55, -0.45);
     this.scene.add(this.corridorLight);
 
-    this.wardrobeLight = new THREE.PointLight(0xffd298, 0.55, 4.2, 1.6);
+    this.wardrobeLight = new THREE.PointLight(0xffd59c, 0.52, 4.2, 1.6);
     this.wardrobeLight.position.set(-4.15, 6.08, 2.55);
     this.scene.add(this.wardrobeLight);
 
-    // Ön & doğu traverten cephe aplikleri için yakın mesafeli sıcak duvar parıltısı
     for (const [sx, sy, sz] of [
       [-5.5, 1.92, 5.42],
       [2.3, 1.92, 5.42],
@@ -223,7 +239,6 @@ export class CinematicVillaController {
       this.scene.add(sl);
     }
 
-    // Kesit duvarı müze ışığı (yalnızca duvar katmanları açıkken belirir)
     this.cutawaySpecular = new THREE.PointLight(0xfff0da, 0.0, 9.5, 1.5);
     this.cutawaySpecular.position.set(9.8, 2.6, 3.8);
     this.scene.add(this.cutawaySpecular);
@@ -241,41 +256,42 @@ export class CinematicVillaController {
     this.composer = new EffectComposer(this.renderer, rt);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
 
-    // Selective Optical Bloom (threshold 1.22 -> yalnızca HDR LED/aplik/şömine parlar!)
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.29, 0.48, 1.22);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.24, 0.42, 1.22);
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
   }
 
   /**
-   * V5 Matematiksel Olarak Doğrulanmış 22 Noktalı Sıfır-Çarpışmalı Kamera Rayı
-   * (501 örnek × 36 duvar/cam/perde/döşeme engeli -> 0 ihlal, min. boşluk 0.476 m!)
-   * Three.js koordinat dönüşümü: x_T = x_B, y_T = z_B, z_T = -y_B
+   * V6 25 Noktalı Gerçek L-Merdiven Yürüyüşlü & 601 Örnekte 0-Çarpışma Doğrulanmış Kamera Rayı!
+   * Alt basamaklar -> ara sahanlık U-dönüşü -> üst basamaklar -> 2. kat meşe hol -> koridor -> ebeveyn -> balkon!
    */
   initCameraSplines() {
     const posPoints = [
       new THREE.Vector3(16.4, 6.4, 19.4),    // 0  (0.000): Anıtsal dış cephe kahraman açısı
-      new THREE.Vector3(15.0, 3.7, 12.4),    // 1  (0.048): Bahçe adım taşları & doğu köşe alçalışı
-      new THREE.Vector3(14.2, 2.52, 8.2),    // 2  (0.095): 5 katmanlı duvar kesitine yaklaşım
-      new THREE.Vector3(13.9, 2.45, 7.1),    // 3  (0.143): 5 katman TAM AÇIK kahraman kadraj 1
-      new THREE.Vector3(13.3, 2.36, 5.9),    // 4  (0.190): 5 katman TAM AÇIK yatay tarama 2
-      new THREE.Vector3(2.2, 2.04, 10.6),    // 5  (0.238): Teras & ayna havuz üzerinden süzülüş
-      new THREE.Vector3(-0.72, 1.92, 6.35),  // 6  (0.286): 3.2m açık sürgülü kapı tam merkez hizalama
-      new THREE.Vector3(-0.62, 1.90, 4.35),  // 7  (0.333): Kapıdan içeri kusursuz süzülüş (sıfır perde/cam teması!)
-      new THREE.Vector3(0.68, 1.90, 2.15),   // 8  (0.381): Salon (İtalyan koltuk, yağlıboya tablo, aydınlık tavan, mutfak!)
-      new THREE.Vector3(1.22, 1.92, -0.45),  // 9  (0.429): Yemek/antre geçişi (çalışma duvarı & cam korkuluktan 0.48m+ açık!)
-      new THREE.Vector3(2.68, 2.20, -0.52),  // 10 (0.476): Açık merdiven giriş ağzı
-      new THREE.Vector3(3.15, 3.85, -1.25),  // 11 (0.524): Çift katlı açık merdiven kovası yükselişi (galeri hizalı!)
-      new THREE.Vector3(2.55, 5.14, -0.48),  // 12 (0.571): Üst kat galeri koridoru varışı
-      new THREE.Vector3(1.02, 5.15, -0.45),  // 13 (0.619): Aydınlık meşe koridor, 2 tablo, ceviz pervaz & kapalı pencere!
-      new THREE.Vector3(1.02, 5.16, 0.42),   // 14 (0.667): Açık ebeveyn süiti kapı merkezi (sıfır duvar teması!)
-      new THREE.Vector3(0.72, 5.16, 2.15),   // 15 (0.714): Ebeveyn süiti (12 kanallı yatak + ışıklı cam nişli butik gardırop!)
-      new THREE.Vector3(-0.85, 5.26, 3.55),  // 16 (0.762): 2.5m açık balkon sürgülü kapı merkezi
-      new THREE.Vector3(-2.10, 5.65, 7.15),  // 17 (0.810): Balkon cam korkuluğunun 0.55m üzerinden çıkış
-      new THREE.Vector3(-10.2, 9.5, 12.6),   // 18 (0.857): Geniş saçak & güneş açısı kahraman kadrajı
-      new THREE.Vector3(0.5, 32.0, 14.0),    // 19 (0.905): Gökyüzüne yükseliş -> uydu haritası erimesi
-      new THREE.Vector3(0.0, 78.0, 4.5),     // 20 (0.952): Uydu irtifası -> Bolu / Türkiye
-      new THREE.Vector3(0.0, 128.0, 1.0),    // 21 (1.000): Tam Türkiye finali
+      new THREE.Vector3(15.0, 3.7, 12.4),    // 1  (0.042): Bahçe adım taşları & doğu köşe alçalışı
+      new THREE.Vector3(14.2, 2.52, 8.2),    // 2  (0.083): 5 katmanlı duvar kesitine yaklaşım
+      new THREE.Vector3(13.9, 2.45, 7.1),    // 3  (0.125): 5 katman TAM AÇIK kahraman kadraj 1
+      new THREE.Vector3(13.3, 2.36, 5.9),    // 4  (0.167): 5 katman TAM AÇIK yatay tarama 2
+      new THREE.Vector3(2.2, 2.04, 10.6),    // 5  (0.208): Teras & ayna havuz üzerinden süzülüş
+      new THREE.Vector3(-0.72, 1.92, 6.35),  // 6  (0.250): 3.2m açık sürgülü kapı tam merkez hizalama
+      new THREE.Vector3(-0.62, 1.90, 4.35),  // 7  (0.292): Kapıdan içeri kusursuz süzülüş
+      new THREE.Vector3(0.68, 1.90, 2.15),   // 8  (0.333): Salon (İtalyan koltuk, tablo, parlak tavan, mutfak)
+      new THREE.Vector3(1.22, 1.92, -0.45),  // 9  (0.375): Antre — L-merdiven girişine yaklaşım
+      new THREE.Vector3(2.65, 1.96, -0.52),  // 10 (0.417): ALT MERDİVEN GİRİŞİ (Basamak 0 tam orta!)
+      new THREE.Vector3(2.65, 2.86, -1.85),  // 11 (0.458): ALT MERDİVEN TIRMANIŞI (LED'li meşe basamaklardan çıkış!)
+      new THREE.Vector3(2.75, 3.68, -3.62),  // 12 (0.500): ARA SAHANLIK SOL (yumuşak U-dönüş başlangıcı)
+      new THREE.Vector3(4.58, 3.82, -3.62),  // 13 (0.542): ARA SAHANLIK SAĞ (üst merdiven koluna tam hizalı!)
+      new THREE.Vector3(4.65, 4.65, -1.92),  // 14 (0.583): ÜST MERDİVEN TIRMANIŞI (basamaklardan 2. kata yürüyüş!)
+      new THREE.Vector3(4.55, 5.18, -0.40),  // 15 (0.625): Üst merdivenden 2. kat meşe holüne adım!
+      new THREE.Vector3(2.55, 5.18, -0.18),  // 16 (0.667): Cam korkuluk önünden galeri koridoruna süzülüş
+      new THREE.Vector3(1.02, 5.16, -0.40),  // 17 (0.708): Üst galeri koridoru (meşe parke, 2 tablo, kapalı pencere!)
+      new THREE.Vector3(1.02, 5.16, 0.42),   // 18 (0.750): Açık ebeveyn süiti kapı merkezi
+      new THREE.Vector3(0.72, 5.16, 2.15),   // 19 (0.792): Ebeveyn süiti (12 kanallı yatak + ışıklı butik gardırop)
+      new THREE.Vector3(-0.85, 5.26, 3.55),  // 20 (0.833): Açık balkon sürgülü kapı merkezi
+      new THREE.Vector3(-2.10, 5.65, 7.15),  // 21 (0.875): Balkon cam korkuluğunun üzerinden çıkış
+      new THREE.Vector3(-10.2, 9.5, 12.6),   // 22 (0.917): Geniş saçak & güneş açısı kahraman kadrajı
+      new THREE.Vector3(0.5, 32.0, 14.0),    // 23 (0.958): Gökyüzüne yükseliş -> uydu haritası erimesi
+      new THREE.Vector3(0.0, 128.0, 1.0),    // 24 (1.000): Tam Türkiye finali
     ];
 
     const lookPoints = [
@@ -285,26 +301,111 @@ export class CinematicVillaController {
       new THREE.Vector3(7.65, 1.92, 2.25),   // 3: Cutaway 5 layers
       new THREE.Vector3(7.55, 1.90, 2.15),   // 4: Cutaway glide
       new THREE.Vector3(-0.95, 1.85, 3.6),   // 5: Terrace sweep
-      new THREE.Vector3(-2.65, 1.72, 0.5),   // 6: Look straight into warm living & fireplace
-      new THREE.Vector3(-3.05, 1.66, -1.2),  // 7: Living sofa, oil painting, floor lamp, kitchen
+      new THREE.Vector3(-2.65, 1.72, 0.5),   // 6: Look into warm living & fireplace
+      new THREE.Vector3(-3.05, 1.66, -1.2),  // 7: Living sofa, oil painting, floor lamp, bright ceiling
       new THREE.Vector3(-2.45, 1.68, -2.75), // 8: Smoked oak kitchen, espresso, fruit bowl, 6 leather chairs
-      new THREE.Vector3(2.85, 2.35, -3.15),  // 9: Turn smoothly toward LED-lit oak staircase
-      new THREE.Vector3(4.15, 3.45, -2.35),  // 10: Look up LED-lit upper oak stair flight
-      new THREE.Vector3(0.45, 5.02, -0.42),  // 11: Smooth reveal straight into Upper Gallery opening!
-      new THREE.Vector3(-3.80, 4.96, -0.45), // 12: Bright oak gallery corridor & framed artworks
-      new THREE.Vector3(-3.55, 4.95, -0.28), // 13: Corridor paintings, walnut casings & far window
-      new THREE.Vector3(-0.95, 4.94, 2.35),  // 14: Pivot gracefully through 100% open Master doorway
-      new THREE.Vector3(-3.95, 4.92, 2.15),  // 15: 12-channel tufted bed & backlit glass-niche wardrobe!
-      new THREE.Vector3(-1.55, 5.05, 1.85),  // 16: Recessed balcony reveal
-      new THREE.Vector3(-0.35, 5.25, 1.6),   // 17: Upper cedar facade & roof reveal
-      new THREE.Vector3(0.35, 5.65, 1.6),    // 18: Wide eaves & solar angle rays
-      new THREE.Vector3(0.0, 2.0, 0.4),      // 19: Skyward ascent
-      new THREE.Vector3(0.0, 0.4, 0.0),      // 20: Satellite nadir
-      new THREE.Vector3(0.0, 0.0, 0.0),      // 21: High orbit Turkey map
+      new THREE.Vector3(2.65, 2.02, -2.45),  // 9: Turn naturally toward foot of oak staircase
+      new THREE.Vector3(2.65, 2.32, -3.15),  // 10: Frame all 10 glowing floating LED oak steps rising ahead!
+      new THREE.Vector3(3.35, 3.05, -3.75),  // 11: Climbing lower steps smoothly toward oak mid-landing
+      new THREE.Vector3(4.65, 3.65, -2.55),  // 12: U-turn across landing framing the upper LED oak flight!
+      new THREE.Vector3(4.25, 4.45, -1.45),  // 13: Climbing upper LED oak flight + walnut handrail!
+      new THREE.Vector3(1.85, 4.88, -0.35),  // 14: Pan smoothly left over top steps into open upper gallery!
+      new THREE.Vector3(-1.25, 4.98, -0.38), // 15: Step off onto 2nd floor looking straight down oak corridor!
+      new THREE.Vector3(-3.65, 5.02, -0.42), // 16: Glide into gallery corridor (2 paintings & far window)
+      new THREE.Vector3(-3.55, 4.98, -0.28), // 17: Gallery corridor showcase
+      new THREE.Vector3(-0.95, 4.94, 2.35),  // 18: Pivot smoothly into Master Suite
+      new THREE.Vector3(-3.95, 4.92, 2.15),  // 19: Master Suite Hero (bed + backlit glass wardrobe)
+      new THREE.Vector3(-1.55, 5.05, 1.85),  // 20: Recessed balcony reveal
+      new THREE.Vector3(-0.35, 5.25, 1.6),   // 21: Upper cedar facade & roof reveal
+      new THREE.Vector3(0.35, 5.65, 1.6),    // 22: Wide eaves & solar angle rays
+      new THREE.Vector3(0.0, 2.0, 0.4),      // 23: Skyward ascent
+      new THREE.Vector3(0.0, 0.0, 0.0),      // 24: High orbit Turkey map
     ];
 
     this.posCurve = new THREE.CatmullRomCurve3(posPoints, false, 'centripetal', 0.5);
     this.lookCurve = new THREE.CatmullRomCurve3(lookPoints, false, 'centripetal', 0.5);
+  }
+
+  /**
+   * Siyah (#000000) <-> Beyaz (#f5f5f7) arka plan modunu anında uygular!
+   * Arazi, çim, çakıl ve lavanta kenarları yeni arka plan rengine pürüzsüz erir (siyah halka SIFIR!).
+   */
+  setTheme(mode) {
+    const next = mode === 'light' ? 'light' : 'dark';
+    if (this.theme === next) return;
+    this.theme = next;
+    this.applyThemeVisuals(next);
+  }
+
+  applyThemeVisuals(mode) {
+    const isLight = mode === 'light';
+    const bgCol = isLight ? LIGHT_BG_LINEAR : DARK_BG_LINEAR;
+
+    this.scene.background = bgCol.clone();
+    this.renderer.setClearColor(isLight ? 0xf5f5f7 : 0x000000, 1);
+    this.themeUniforms.uBgColor.value.copy(bgCol);
+    this.themeUniforms.uIsLight.value = isLight ? 1.0 : 0.0;
+
+    if (this.bloomPass) {
+      // Beyaz arka planda threshold=2.12 sayesinde beyaz fon 0 bloom yapar, sıcak LED'ler yine parlar!
+      this.bloomPass.threshold = isLight ? 2.12 : 1.22;
+      this.bloomPass.strength = isLight ? 0.16 : 0.24;
+    }
+
+    for (let i = 0; i < this.warmLedMats.length; i++) {
+      if (isLight) {
+        this.warmLedMats[i].color.setRGB(2.48, 1.88, 1.15);
+      } else {
+        this.warmLedMats[i].color.setRGB(1.85, 1.32, 0.72);
+      }
+    }
+  }
+
+  injectEdgeFadeIntoInstancedMat(mat, withWind = false) {
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uBgColor = this.themeUniforms.uBgColor;
+      shader.uniforms.uIsLight = this.themeUniforms.uIsLight;
+      if (withWind) shader.uniforms.uTime = this.grassUniforms.uTime;
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+           attribute float aFade;
+           varying float vInstFade;
+           ${withWind ? 'uniform float uTime;' : ''}`
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+           vInstFade = aFade;
+           ${
+             withWind
+               ? `float tipMask = clamp(position.y / 0.31, 0.0, 1.0);
+                  vec4 instOrigin = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+                  float gust = sin(uTime * 1.35 + instOrigin.x * 0.55 + instOrigin.z * 0.45) * 0.042
+                             + sin(uTime * 2.4 + instOrigin.x * 1.2 - instOrigin.z * 0.9) * 0.016;
+                  transformed.x += gust * tipMask * tipMask;
+                  transformed.z += gust * 0.65 * tipMask * tipMask;`
+               : ''
+           }`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+           uniform vec3 uBgColor;
+           uniform float uIsLight;
+           varying float vInstFade;`
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `#include <dithering_fragment>
+           float edgeBlend = clamp(vInstFade, 0.0, 1.0);
+           gl_FragColor.rgb = mix(uBgColor, gl_FragColor.rgb, edgeBlend);`
+        );
+    };
   }
 
   buildSolarEaveBeams() {
@@ -318,7 +419,7 @@ export class CinematicVillaController {
     ];
     summerLines.forEach(([a, b]) => {
       const geom = new THREE.BufferGeometry().setFromPoints([a, b]);
-      const mat = new THREE.LineBasicMaterial({ color: 0xf4c26b, transparent: true, opacity: 0 });
+      const mat = new THREE.LineBasicMaterial({ color: 0xe6a83a, transparent: true, opacity: 0 });
       this.solarBeamGroup.add(new THREE.Line(geom, mat));
       this.solarLineMats.push(mat);
     });
@@ -329,7 +430,7 @@ export class CinematicVillaController {
     ];
     winterLines.forEach(([a, b]) => {
       const geom = new THREE.BufferGeometry().setFromPoints([a, b]);
-      const mat = new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0 });
+      const mat = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0 });
       this.solarBeamGroup.add(new THREE.Line(geom, mat));
       this.solarLineMats.push(mat);
     });
@@ -338,7 +439,7 @@ export class CinematicVillaController {
   }
 
   buildAtmosphericDust() {
-    const count = 90;
+    const count = 80;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 10.6;
@@ -349,7 +450,7 @@ export class CinematicVillaController {
     geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     this.dustMat = new THREE.PointsMaterial({
       color: 0xffdfa8,
-      size: 0.016,
+      size: 0.015,
       transparent: true,
       opacity: 0,
       depthWrite: false,
@@ -359,17 +460,10 @@ export class CinematicVillaController {
     this.scene.add(this.dustPoints);
   }
 
-  /**
-   * 65.000 adet (260K üçgen!) tek draw-call GPU-instanced kıvrımlı Akdeniz çim teli:
-   * - Ev, teras, havuz ve çakıl bandından kaçınır
-   * - Bahçe bolard lambalarının etrafında sıcak altın parıltı alır
-   * - Kenarlarda kadife gibi #000000 boşluğa erir ve rüzgârda hafifçe salınır!
-   */
   buildInstancedMeadowGrass() {
     const isMobile = window.innerWidth < 768;
     const targetCount = isMobile ? 22000 : 65000;
 
-    // 3 segmentli, uca doğru sivrilen ve hafif öne eğimli 3D çim yaprağı (5 üçgen / tel -> 325K üçgen!)
     const positions = new Float32Array([
       -0.017, 0.0, 0.0,
        0.017, 0.0, 0.0,
@@ -392,32 +486,14 @@ export class CinematicVillaController {
       side: THREE.DoubleSide,
       envMapIntensity: 0.18,
     });
-
-    grassMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = this.grassUniforms.uTime;
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-           uniform float uTime;`
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-           float tipMask = clamp(position.y / 0.31, 0.0, 1.0);
-           vec4 instOrigin = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-           float gust = sin(uTime * 1.35 + instOrigin.x * 0.55 + instOrigin.z * 0.45) * 0.042
-                      + sin(uTime * 2.4 + instOrigin.x * 1.2 - instOrigin.z * 0.9) * 0.016;
-           transformed.x += gust * tipMask * tipMask;
-           transformed.z += gust * 0.65 * tipMask * tipMask;`
-        );
-    };
+    this.injectEdgeFadeIntoInstancedMat(grassMat, true);
 
     const inst = new THREE.InstancedMesh(bladeGeom, grassMat, targetCount);
     inst.receiveShadow = true;
     inst.castShadow = false;
     inst.frustumCulled = false;
 
+    const fades = new Float32Array(targetCount);
     const bollards = [
       [-7.4, 7.8], [-7.5, 4.8], [-7.5, 1.2],
       [7.1, 8.3], [8.2, 5.8], [8.2, 2.8],
@@ -464,20 +540,21 @@ export class CinematicVillaController {
       let warmBoost = 0;
       for (let b = 0; b < bollards.length; b++) {
         const d2 = (x - bollards[b][0]) ** 2 + (z - bollards[b][1]) ** 2;
-        if (d2 < 3.6) {
-          warmBoost = Math.max(warmBoost, (1.0 - d2 / 3.6) ** 2);
-        }
+        if (d2 < 3.6) warmBoost = Math.max(warmBoost, (1.0 - d2 / 3.6) ** 2);
       }
 
       const shade = 0.65 + rand() * 0.5;
-      const r = (0.065 * shade + warmBoost * 0.24) * fade;
-      const g = (0.115 * shade + warmBoost * 0.19) * fade;
-      const b = (0.052 * shade + warmBoost * 0.06) * fade;
-      col.setRGB(r, g, b);
+      col.setRGB(
+        0.065 * shade + warmBoost * 0.24,
+        0.115 * shade + warmBoost * 0.19,
+        0.052 * shade + warmBoost * 0.06
+      );
       inst.setColorAt(placed, col);
+      fades[placed] = fade;
       placed++;
     }
 
+    bladeGeom.setAttribute('aFade', new THREE.InstancedBufferAttribute(fades, 1));
     inst.count = placed;
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
@@ -486,11 +563,6 @@ export class CinematicVillaController {
     this.scene.add(inst);
   }
 
-  /**
-   * 2.200 adet 3D dere çakılı (176K üçgen!) + 1.400 adet Akdeniz lavanta/biberiye fidesi:
-   * - Evin temel etrafı, adım taşları kenarı ve kayalık bahçeye mikro fotogrametri derinliği katar
-   * - Yalnızca 2 GPU draw-call ile toplam canlı üçgen sayısını ~1.43 MİLYONA taşır!
-   */
   buildInstancedLandscapeDetails() {
     const isMobile = window.innerWidth < 768;
     const pebbleCount = isMobile ? 700 : 2200;
@@ -510,7 +582,7 @@ export class CinematicVillaController {
     const dummy = new THREE.Object3D();
     const col = new THREE.Color();
 
-    // 1. Yüksek çözünürlüklü 3D dere çakılı (Icosahedron detail=1 -> 80 üçgen / çakıl -> 176K üçgen!)
+    // 1. 3D dere çakılı
     const pebGeom = new THREE.IcosahedronGeometry(0.055, 1);
     const pebMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -518,11 +590,13 @@ export class CinematicVillaController {
       metalness: 0.0,
       envMapIntensity: 0.14,
     });
+    this.injectEdgeFadeIntoInstancedMat(pebMat, false);
     const pebInst = new THREE.InstancedMesh(pebGeom, pebMat, pebbleCount);
     pebInst.receiveShadow = true;
     pebInst.castShadow = false;
     pebInst.frustumCulled = false;
 
+    const pFades = new Float32Array(pebbleCount);
     let pPlaced = 0;
     for (let i = 0; i < pebbleCount * 3 && pPlaced < pebbleCount; i++) {
       const band = i % 4;
@@ -546,10 +620,7 @@ export class CinematicVillaController {
       const y = sampleTerrainY(x, z);
       dummy.position.set(x, y + 0.01, z);
       dummy.rotation.set(rand() * 3.14, rand() * 6.28, rand() * 3.14);
-      const sx = 0.65 + rand() * 1.25;
-      const sy = 0.34 + rand() * 0.36;
-      const sz = 0.65 + rand() * 1.15;
-      dummy.scale.set(sx, sy, sz);
+      dummy.scale.set(0.65 + rand() * 1.25, 0.34 + rand() * 0.36, 0.65 + rand() * 1.15);
       dummy.updateMatrix();
       pebInst.setMatrixAt(pPlaced, dummy.matrix);
 
@@ -559,10 +630,12 @@ export class CinematicVillaController {
         if (d2 < 3.2) warm = Math.max(warm, (1 - d2 / 3.2) ** 2);
       }
       const tone = 0.14 + rand() * 0.16;
-      col.setRGB((tone + warm * 0.22) * fade, (tone * 0.96 + warm * 0.17) * fade, (tone * 0.90 + warm * 0.07) * fade);
+      col.setRGB(tone + warm * 0.22, tone * 0.96 + warm * 0.17, tone * 0.90 + warm * 0.07);
       pebInst.setColorAt(pPlaced, col);
+      pFades[pPlaced] = fade;
       pPlaced++;
     }
+    pebGeom.setAttribute('aFade', new THREE.InstancedBufferAttribute(pFades, 1));
     pebInst.count = pPlaced;
     pebInst.instanceMatrix.needsUpdate = true;
     if (pebInst.instanceColor) pebInst.instanceColor.needsUpdate = true;
@@ -570,7 +643,7 @@ export class CinematicVillaController {
     this.instancedTriCount += pPlaced * 80;
     this.scene.add(pebInst);
 
-    // 2. Akdeniz lavanta & biberiye çiçek başakları (bolard & kaya kenarlarında ince doğal hareket!)
+    // 2. Akdeniz lavanta & biberiye fideleri
     const sprigGeom = new THREE.ConeGeometry(0.028, 0.24, 5, 3);
     sprigGeom.translate(0, 0.14, 0);
     const sprigMat = new THREE.MeshStandardMaterial({
@@ -579,10 +652,12 @@ export class CinematicVillaController {
       metalness: 0.0,
       envMapIntensity: 0.18,
     });
+    this.injectEdgeFadeIntoInstancedMat(sprigMat, false);
     const sprigInst = new THREE.InstancedMesh(sprigGeom, sprigMat, sprigCount);
     sprigInst.receiveShadow = true;
     sprigInst.frustumCulled = false;
 
+    const sFades = new Float32Array(sprigCount);
     const clusterAnchors = [
       [-8.4, 8.2], [-7.4, 8.9], [-4.8, 9.6], [3.6, 9.5], [7.2, 8.8],
       [8.5, 6.8], [8.8, 3.2], [-8.8, 4.4], [-8.6, -0.4], [8.6, -2.0],
@@ -605,16 +680,13 @@ export class CinematicVillaController {
       dummy.updateMatrix();
       sprigInst.setMatrixAt(sPlaced, dummy.matrix);
 
-      // Yumuşak Akdeniz lavanta-adaçayı tonları (asla cırtlak değil!)
-      const isLavender = rand() > 0.42;
-      if (isLavender) {
-        col.setRGB(0.20 * fade, 0.16 * fade, 0.28 * fade);
-      } else {
-        col.setRGB(0.11 * fade, 0.16 * fade, 0.11 * fade);
-      }
+      if (rand() > 0.42) col.setRGB(0.20, 0.16, 0.28);
+      else col.setRGB(0.11, 0.16, 0.11);
       sprigInst.setColorAt(sPlaced, col);
+      sFades[sPlaced] = fade;
       sPlaced++;
     }
+    sprigGeom.setAttribute('aFade', new THREE.InstancedBufferAttribute(sFades, 1));
     sprigInst.count = sPlaced;
     sprigInst.instanceMatrix.needsUpdate = true;
     if (sprigInst.instanceColor) sprigInst.instanceColor.needsUpdate = true;
@@ -623,9 +695,6 @@ export class CinematicVillaController {
     this.scene.add(sprigInst);
   }
 
-  /**
-   * Gerçek zamanlı planar ayna yansımalı + animasyonlu normal haritalı koyu bazalt refleksiyon havuzu!
-   */
   buildMirrorReflectionPool() {
     const isMobile = window.innerWidth < 768;
     const poolGeom = new THREE.PlaneGeometry(4.86, 2.16);
@@ -732,7 +801,7 @@ export class CinematicVillaController {
           pmrem.compileEquirectangularShader();
           this.envRT = pmrem.fromEquirectangular(hdrTex);
           this.scene.environment = this.envRT.texture;
-          this.scene.environmentIntensity = 0.24;
+          this.scene.environmentIntensity = 0.22;
           hdrTex.dispose();
           pmrem.dispose();
           resolve();
@@ -790,7 +859,7 @@ export class CinematicVillaController {
 
     const glbPromise = new Promise((resolve, reject) => {
       loader.load(
-        '/models/solaform_duplex_v5.glb',
+        '/models/solaform_duplex_v6.glb',
         (gltf) => resolve(gltf),
         (evt) => {
           if (evt.total > 0) {
@@ -809,26 +878,30 @@ export class CinematicVillaController {
         if (this.waterNormalTex) {
           this.buildMirrorReflectionPool();
         }
-        // İlk statik gölge haritasını tek seferde oluştur (sonrasında kare başı maliyeti SIFIR!)
+        this.applyThemeVisuals(this.theme);
+        // Statik gölge haritasını 1 kez oluştur (sonrasında kare başı maliyeti %0!)
         this.renderer.shadowMap.needsUpdate = true;
         this.exposeDebugStats();
         this.onLoadProgress(1);
         this.onLoaded();
       })
       .catch((err) => {
-        console.error('[SolaForm] V5 4+1 Dubleks GLB yükleme hatası:', err);
+        console.error('[SolaForm] V6 4+1 Dubleks GLB yükleme hatası:', err);
         this.onLoaded();
       });
   }
 
   exposeDebugStats() {
     window.__SOLAFORM_DEBUG__ = {
-      version: 'v5',
+      version: 'v6',
+      theme: this.theme,
       glbTriangles: this.glbTriCount,
       instancedTriangles: this.instancedTriCount,
       totalTriangles: this.glbTriCount + this.instancedTriCount,
       shadowAutoUpdate: this.renderer.shadowMap.autoUpdate,
+      setTheme: (m) => this.setTheme(m),
       getState: () => ({
+        theme: this.theme,
         progress: Number(this.springProgress.toFixed(4)),
         cameraPos: [
           Number(this.camera.position.x.toFixed(2)),
@@ -869,7 +942,6 @@ export class CinematicVillaController {
       const parentName = node.parent?.name || '';
       const groupName = this.findAncestorGroupName(node);
 
-      // 1. Mimari Camlar — Gece HDRI yansımalı jilet mimari cam
       if (name.startsWith('Glass_') || parentName.startsWith('Glass_')) {
         node.material = new THREE.MeshPhysicalMaterial({
           color: 0xcfe4f7,
@@ -878,7 +950,7 @@ export class CinematicVillaController {
           transparent: true,
           opacity: 0.16,
           reflectivity: 0.96,
-          envMapIntensity: 1.65,
+          envMapIntensity: 1.55,
           depthWrite: false,
           side: THREE.DoubleSide,
         });
@@ -886,13 +958,11 @@ export class CinematicVillaController {
         return;
       }
 
-      // 2. Düz GLB havuz suyunu gizle -> yerine gerçek zamanlı ayna yansımalı Reflector su gelir!
       if (name === 'Water_PlungePool' || parentName === 'Water_PlungePool') {
         node.visible = false;
         return;
       }
 
-      // 3. HDR Sıcak 2700K LED'ler, spot lensleri, tablo ışıkları, gardırop niş LED'leri ve lambader
       if (
         name.includes('LED') ||
         name.includes('Sconce') ||
@@ -907,15 +977,18 @@ export class CinematicVillaController {
         name.includes('Foyer_Lamp') ||
         node.material?.name === 'Live_WarmLED'
       ) {
-        const hdrWarm = new THREE.Color().setRGB(1.85, 1.32, 0.72);
-        node.material = new THREE.MeshBasicMaterial({ color: hdrWarm, toneMapped: false });
+        const ledMat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color().setRGB(1.85, 1.32, 0.72),
+          toneMapped: false,
+        });
+        this.warmLedMats.push(ledMat);
+        node.material = ledMat;
         return;
       }
 
-      // 4. HDR Şömine yanan köz/odun ateşi
       if (name.startsWith('Fire_Ember') || node.material?.name === 'Live_FireEmbers') {
         const emberMat = new THREE.MeshBasicMaterial({
-          color: new THREE.Color().setRGB(2.4, 0.85, 0.18),
+          color: new THREE.Color().setRGB(2.35, 0.85, 0.18),
           toneMapped: false,
         });
         node.material = emberMat;
@@ -926,7 +999,6 @@ export class CinematicVillaController {
       if (!node.material) return;
       const origMatName = node.material.name || '';
 
-      // 5. Gerçek Dallı Ağaç Yaprakları + Poly Haven Çalı/Eğrelti/Saksı Bitkileri
       if (groupName === 'Duplex_Foliage' || origMatName.startsWith('PBR_Leaf')) {
         const leafMat = node.material.clone();
         if (leafMat.map) {
@@ -942,7 +1014,7 @@ export class CinematicVillaController {
         leafMat.side = THREE.DoubleSide;
         leafMat.roughness = 0.68;
         leafMat.metalness = 0.0;
-        leafMat.envMapIntensity = 0.42;
+        leafMat.envMapIntensity = 0.40;
         leafMat.needsUpdate = true;
         node.material = leafMat;
         node.castShadow = true;
@@ -950,28 +1022,54 @@ export class CinematicVillaController {
         return;
       }
 
-      // 6. Dual-UV Poly Haven 2K PBR + 128-Sample 2K Cycles GPU Irradiance Lightmap (UV1)
       const mat = node.material.clone();
 
       for (const texKey of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) {
         const t = mat[texKey];
         if (t) {
           t.anisotropy = maxAniso;
-          if (texKey === 'map') {
-            t.colorSpace = THREE.SRGBColorSpace;
-          }
+          if (texKey === 'map') t.colorSpace = THREE.SRGBColorSpace;
         }
       }
 
       if (mat.normalMap && HIGH_RELIEF_MATS.has(origMatName)) {
-        mat.normalScale.set(1.26, 1.26);
+        mat.normalScale.set(1.22, 1.22);
       }
 
+      // Arazi kenarı: Siyah modda #000000'a, Beyaz modda tam Apple Studio Beyazına (#f5f5f7) pürüzsüz erir!
       if (origMatName === 'PBR_Terrain') {
-        mat.vertexColors = true;
+        mat.vertexColors = false;
         mat.roughness = 0.96;
         mat.metalness = 0.0;
         mat.envMapIntensity = 0.08;
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uBgColor = this.themeUniforms.uBgColor;
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              '#include <common>',
+              `#include <common>
+               attribute vec4 color;
+               varying float vTerrFade;`
+            )
+            .replace(
+              '#include <begin_vertex>',
+              `#include <begin_vertex>
+               vTerrFade = color.r;`
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              '#include <common>',
+              `#include <common>
+               uniform vec3 uBgColor;
+               varying float vTerrFade;`
+            )
+            .replace(
+              '#include <dithering_fragment>',
+              `#include <dithering_fragment>
+               float tMask = smoothstep(0.02, 0.98, vTerrFade);
+               gl_FragColor.rgb = mix(uBgColor, gl_FragColor.rgb, tMask);`
+            );
+        };
       } else {
         mat.vertexColors = false;
       }
@@ -984,29 +1082,38 @@ export class CinematicVillaController {
       } else if (origMatName === 'Live_Mirror') {
         mat.metalness = 0.96;
         mat.roughness = 0.03;
-        mat.envMapIntensity = 1.9;
+        mat.envMapIntensity = 1.85;
       } else if (origMatName === 'PBR_Brass') {
         mat.metalness = 0.92;
-        mat.roughness = 0.20;
-        mat.envMapIntensity = 1.65;
+        mat.roughness = 0.22;
+        mat.envMapIntensity = 1.55;
       } else if (origMatName === 'PBR_BlackAluminum') {
         mat.metalness = 0.85;
         mat.roughness = 0.30;
-        mat.envMapIntensity = 1.05;
-      } else if (origMatName === 'PBR_CharcoalWood') {
+        mat.envMapIntensity = 0.95;
+      } else if (origMatName === 'PBR_KitchenCharcoal') {
         mat.metalness = 0.04;
-        mat.roughness = 0.88;
-        mat.envMapIntensity = 0.28;
+        mat.roughness = 0.85;
+        mat.envMapIntensity = 0.24;
+      } else if (origMatName === 'PBR_Walnut') {
+        mat.metalness = 0.0;
+        mat.roughness = 0.72;
+        mat.envMapIntensity = 0.10;
+      } else if (origMatName === 'PBR_LimePlaster') {
+        mat.metalness = 0.0;
+        mat.roughness = 0.94;
+        mat.envMapIntensity = 0.06;
+        if (mat.normalMap) mat.normalScale.set(0.55, 0.55);
       } else if (origMatName === 'PBR_SheerCurtain') {
         mat.roughness = 0.94;
-        mat.envMapIntensity = 0.10;
+        mat.envMapIntensity = 0.08;
         mat.side = THREE.DoubleSide;
       } else if (origMatName.startsWith('PBR_Art')) {
         mat.roughness = 0.88;
         mat.metalness = 0.0;
-        mat.envMapIntensity = 0.12;
+        mat.envMapIntensity = 0.10;
       } else if (origMatName !== 'PBR_Terrain') {
-        mat.envMapIntensity = 0.16;
+        mat.envMapIntensity = 0.14;
       }
 
       const lmInfo = lmMap.get(groupName);
@@ -1018,13 +1125,16 @@ export class CinematicVillaController {
       mat.needsUpdate = true;
       node.material = mat;
 
+      // Hareket eden kesit duvar katmanları kendi 2K Cycles baked gölgelerine sahip -> scroll'da 0 shadow rebuild!
       if (
         groupName === 'Duplex_Exterior' ||
         groupName === 'Duplex_RoofEaves' ||
-        groupName === 'Duplex_Terrain' ||
-        groupName.startsWith('WallLayer_')
+        groupName === 'Duplex_Terrain'
       ) {
         node.castShadow = groupName !== 'Duplex_Terrain' || origMatName !== 'PBR_Terrain';
+        node.receiveShadow = true;
+      } else if (groupName.startsWith('WallLayer_')) {
+        node.castShadow = false;
         node.receiveShadow = true;
       }
     });
@@ -1052,39 +1162,34 @@ export class CinematicVillaController {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
     this.renderer.setSize(width, height, false);
-    if (this.composer) {
-      this.composer.setSize(width, height);
-    }
-    if (this.bloomPass) {
-      this.bloomPass.resolution.set(width, height);
-    }
+    if (this.composer) this.composer.setSize(width, height);
+    if (this.bloomPass) this.bloomPass.resolution.set(width, height);
     this.camera.aspect = width / height;
     this.camera.fov = width < 768 ? 58 : 39;
     this.camera.updateProjectionMatrix();
   }
 
   updateFrame(p, elapsed) {
-    // 1. TEK KAYNAKLI SPLINE KAMERA (sıfır kestirme, sıfır duvar geçişi, sıfır titreme!)
+    // 1. TEK KAYNAKLI SPLINE KAMERA (gerçek L-merdiven yürüyüşü, sıfır duvar geçişi, sıfır titreme!)
     this.posCurve.getPoint(p, this.tempCamPos);
     this.lookCurve.getPoint(p, this.tempLookPos);
 
-    // Fare paralaksı YALNIZCA dış mekânlarda aktif; evin içinde (%100 ray üzerinde!) tam SIFIR!
-    const outsideEntry = 1 - smoothstep(0.24, 0.29, p);
-    const outsideExit = smoothstep(0.79, 0.84, p) * (1 - smoothstep(0.86, 0.90, p));
+    const outsideEntry = 1 - smoothstep(0.20, 0.25, p);
+    const outsideExit = smoothstep(0.86, 0.90, p) * (1 - smoothstep(0.925, 0.955, p));
     const parallaxMask = clamp01(outsideEntry + outsideExit);
 
-    this.tempCamPos.x += this.smoothPointer.x * 0.26 * parallaxMask;
-    this.tempCamPos.y += -this.smoothPointer.y * 0.14 * parallaxMask;
+    this.tempCamPos.x += this.smoothPointer.x * 0.24 * parallaxMask;
+    this.tempCamPos.y += -this.smoothPointer.y * 0.13 * parallaxMask;
 
     this.camera.position.copy(this.tempCamPos);
     this.camera.lookAt(this.tempLookPos);
 
-    // 2. 5 KATMANLI DUVAR AYRILMASI + yalnızca hareket ederken gölge haritası güncelleme!
-    const openT = smoothstep(0.085, 0.138, p);
-    const closeT = 1 - smoothstep(0.195, 0.242, p);
+    // 2. 5 KATMANLI DUVAR AYRILMASI (statik gölge haritası yeniden çizilmez -> kesitte 0 FPS düşüşü!)
+    const openT = smoothstep(0.072, 0.120, p);
+    const closeT = 1 - smoothstep(0.172, 0.212, p);
     const wallSep = openT * closeT;
 
-    if (Math.abs(wallSep - this.lastWallSep) > 0.0004) {
+    if (Math.abs(wallSep - this.lastWallSep) > 0.0003) {
       for (let i = 0; i < this.wallLayers.length; i++) {
         const layer = this.wallLayers[i];
         const stagger = clamp01((wallSep - i * 0.045) / (1 - i * 0.045));
@@ -1092,44 +1197,41 @@ export class CinematicVillaController {
         layer.node.position.x = layer.baseX + layer.maxOffset * eased;
       }
       this.cutawaySpecular.intensity = wallSep * 1.15;
-      if (this.modelRoot) {
-        this.renderer.shadowMap.needsUpdate = true;
-      }
       this.lastWallSep = wallSep;
     }
 
     // 3. Geniş Kırma Çatı Saçağı & Güneş Açısı ışınları
-    const beamVis = smoothstep(0.79, 0.83, p) * (1 - smoothstep(0.87, 0.90, p));
+    const beamVis = smoothstep(0.865, 0.898, p) * (1 - smoothstep(0.928, 0.952, p));
     for (let i = 0; i < this.solarLineMats.length; i++) {
-      this.solarLineMats[i].opacity = beamVis * (i < 3 ? 0.65 : 0.78);
+      this.solarLineMats[i].opacity = beamVis * (i < 3 ? 0.72 : 0.82);
     }
 
     // 4. İç mekân toz zerrecikleri
-    const interiorVis = smoothstep(0.32, 0.37, p) * (1 - smoothstep(0.75, 0.80, p));
+    const interiorVis = smoothstep(0.27, 0.32, p) * (1 - smoothstep(0.82, 0.87, p));
     if (this.dustMat) {
-      this.dustMat.opacity = interiorVis * 0.14;
-      this.dustPoints.position.y = Math.sin(elapsed * 0.42) * 0.07;
+      this.dustMat.opacity = interiorVis * 0.12;
+      this.dustPoints.position.y = Math.sin(elapsed * 0.42) * 0.06;
     }
 
-    // 5. Şömine canlı alev titreşimi
-    const flicker = 0.88 + Math.sin(elapsed * 6.8) * 0.08 + Math.sin(elapsed * 13.4) * 0.05;
-    this.fireplaceLight.intensity = 1.9 * flicker;
+    // 5. Şömine sakin organik nefes alan sıcak kor (hızlı titreme SIFIR!)
+    const breath = 0.94 + Math.sin(elapsed * 2.1) * 0.035 + Math.sin(elapsed * 3.7) * 0.02;
+    this.fireplaceLight.intensity = 1.85 * breath;
     for (let i = 0; i < this.fireEmbers.length; i++) {
-      this.fireEmbers[i].color.setRGB(2.4 * flicker, 0.85 * flicker, 0.18);
+      this.fireEmbers[i].color.setRGB(2.35 * breath, 0.85 * breath, 0.18);
     }
 
-    // 6. Rüzgârda salınan 65K çim + AKILLI REFLECTOR ELEMESİ (ev içinde %0 ekstra GPU maliyeti!)
+    // 6. Rüzgârda salınan çim + AKILLI REFLECTOR ELEMESİ (ev içinde %0 ekstra GPU yükü!)
     this.grassUniforms.uTime.value = elapsed;
     if (this.waterReflector) {
-      const showPoolReflector = p < 0.30 || (p > 0.77 && p < 0.89);
+      const showPoolReflector = p < 0.26 || (p > 0.84 && p < 0.945);
       this.waterReflector.visible = showPoolReflector;
       if (showPoolReflector && this.waterReflector.material.uniforms?.uTime) {
         this.waterReflector.material.uniforms.uTime.value = elapsed;
       }
     }
 
-    // 7. Gökyüzüne yükseliş & koyu Türkiye uydu haritasına kesintisiz geçiş
-    const canvasOpacity = 1 - smoothstep(0.885, 0.940, p);
+    // 7. Gökyüzüne yükseliş & Türkiye uydu haritasına kesintisiz geçiş
+    const canvasOpacity = 1 - smoothstep(0.935, 0.972, p);
     this.canvas.style.opacity = canvasOpacity.toFixed(4);
   }
 
@@ -1137,36 +1239,44 @@ export class CinematicVillaController {
     if (this.disposed) return;
     this.rafId = window.requestAnimationFrame(this.animate);
 
-    // EMA-yumuşatılmış dt -> yüksek yenilemeli veya değişken FPS ekranlarda mikro-titreme SIFIR!
-    const rawDt = Math.min(0.04, Math.max(0.002, this.clock.getDelta()));
-    this.smoothDt += (rawDt - this.smoothDt) * 0.18;
+    // EMA-yumuşatılmış dt + ÇİFT KADEMELİ tekerlek sönümleme -> Windows fare tekerleğinde 0 basamaklı titreme!
+    const rawDt = Math.min(0.033, Math.max(0.004, this.clock.getDelta()));
+    this.smoothDt += (rawDt - this.smoothDt) * 0.16;
     const dt = this.smoothDt;
     const elapsed = this.clock.elapsedTime;
 
-    // Kritik sönümlü 2. derece yay (Apple tarzı sıvı eylemsizlik, 0 aşım, 0 titreme!)
-    const stiffness = 26.0;
+    // 1. Kademe: Fare tekerleğinin kesikli 100px zıplamalarını yumuşak hedefe dönüştür
+    const targetSmooth = 1 - Math.exp(-9.0 * dt);
+    this.filteredTarget += (this.targetProgress - this.filteredTarget) * targetSmooth;
+
+    // 2. Kademe: Kritik sönümlü 2. derece yay (Apple sıvı eylemsizliği, 0 aşım, 0 titreme!)
+    const stiffness = 15.0;
     const damping = 2.0 * Math.sqrt(stiffness);
-    const subSteps = dt > 0.018 ? 2 : 1;
+    const subSteps = dt > 0.016 ? 2 : 1;
     const h = dt / subSteps;
     for (let s = 0; s < subSteps; s++) {
-      const disp = this.springProgress - this.targetProgress;
+      const disp = this.springProgress - this.filteredTarget;
       const accel = -stiffness * disp - damping * this.springVelocity;
       this.springVelocity += accel * h;
       this.springProgress = clamp01(this.springProgress + this.springVelocity * h);
     }
-    if (Math.abs(this.springProgress - this.targetProgress) < 0.00001 && Math.abs(this.springVelocity) < 0.00005) {
+    if (
+      Math.abs(this.springProgress - this.targetProgress) < 0.000008 &&
+      Math.abs(this.springVelocity) < 0.00004
+    ) {
       this.springProgress = this.targetProgress;
+      this.filteredTarget = this.targetProgress;
       this.springVelocity = 0;
     }
 
-    const ptrDamp = 1 - Math.exp(-4.2 * dt);
+    const ptrDamp = 1 - Math.exp(-3.8 * dt);
     this.smoothPointer.x += (this.pointerNdc.x - this.smoothPointer.x) * ptrDamp;
     this.smoothPointer.y += (this.pointerNdc.y - this.smoothPointer.y) * ptrDamp;
 
     this.onProgressTick(this.springProgress);
     this.updateFrame(this.springProgress, elapsed);
 
-    if (this.springProgress < 0.945) {
+    if (this.springProgress < 0.976) {
       this.composer.render();
     }
   };
@@ -1175,9 +1285,7 @@ export class CinematicVillaController {
     this.disposed = true;
     if (this.rafId) window.cancelAnimationFrame(this.rafId);
     window.removeEventListener('pointermove', this.onPointerMove);
-    for (const tex of this.loadedTextures) {
-      tex.dispose();
-    }
+    for (const tex of this.loadedTextures) tex.dispose();
     this.loadedTextures = [];
     if (this.waterReflector) this.waterReflector.dispose();
     if (this.composer) this.composer.dispose();

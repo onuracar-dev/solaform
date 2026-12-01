@@ -33,16 +33,16 @@
   }
 
   html {
-    background-color: #000000;
-    color: #f5f5f7;
+    background-color: var(--bg-void, #000000);
+    color: var(--ink-primary, #f5f5f7);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: #000000;
-    color: #f5f5f7;
+    background-color: var(--bg-void, #000000);
+    color: var(--ink-primary, #f5f5f7);
     font-family:
       -apple-system,
       BlinkMacSystemFont,
@@ -84,6 +84,11 @@
 
     --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
   }
+
+  /* Beyaz Arka Plan Modu — Sadece arka plan (#f5f5f7 Apple Studio Beyazı) ve dış yazı kontrastı değişir! */
+  :root[data-theme='light'] {
+    --bg-void: #f5f5f7;
+  }
 }
 
 @layer base {
@@ -112,10 +117,10 @@
 }
 
 @layer stage {
-  /* 1160vh sinematik kaydırma rayı — 4+1 dubleks oda oda akıcı film ritmi */
+  /* 1360vh sinematik kaydırma rayı — gerçek L-merdiven tırmanışı + tüm odalar için rahat akış */
   .cinema-track {
     position: relative;
-    block-size: 1160vh;
+    block-size: 1360vh;
     inline-size: 100%;
     background: var(--bg-void);
   }
@@ -428,9 +433,124 @@
     transition: width 0.25s ease-out;
   }
 
+  /* Beyaz Arka Plan Modu — vinyet, dış mekan yazıları, kaydırma izi & yükleyici uyumu */
+  :root[data-theme='light'] ::-webkit-scrollbar-track {
+    background: #f5f5f7;
+  }
+
+  :root[data-theme='light'] ::-webkit-scrollbar-thumb {
+    background: rgba(29, 29, 31, 0.2);
+  }
+
+  :root[data-theme='light'] .cinema-vignette {
+    background:
+      radial-gradient(
+        ellipse 82% 76% at 50% 50%,
+        transparent 52%,
+        rgba(245, 245, 247, 0.34) 86%,
+        rgba(245, 245, 247, 0.72) 100%
+      );
+  }
+
+  :root[data-theme='light'] .story-beat--exterior::before {
+    background: radial-gradient(
+      ellipse 74% 70% at 50% 52%,
+      rgba(245, 245, 247, 0.94) 0%,
+      rgba(245, 245, 247, 0.58) 54%,
+      transparent 80%
+    );
+  }
+
+  :root[data-theme='light'] .story-beat--exterior .story-eyebrow {
+    color: rgba(29, 29, 31, 0.82);
+    text-shadow: 0 1px 14px rgba(245, 245, 247, 0.96);
+  }
+
+  :root[data-theme='light'] .story-beat--exterior .story-headline {
+    color: #1d1d1f;
+    text-shadow: 0 2px 18px rgba(245, 245, 247, 0.96);
+  }
+
+  :root[data-theme='light'] .story-beat--exterior .story-sub,
+  :root[data-theme='light'] .story-beat--exterior .layer-whisper {
+    color: rgba(29, 29, 31, 0.82);
+    border-color: rgba(29, 29, 31, 0.2);
+    text-shadow: 0 1px 14px rgba(245, 245, 247, 0.95);
+  }
+
+  :root[data-theme='light'] .scroll-whisper__text {
+    color: rgba(29, 29, 31, 0.78);
+    text-shadow: 0 1px 10px rgba(245, 245, 247, 0.95);
+  }
+
+  :root[data-theme='light'] .scroll-whisper__line {
+    background: linear-gradient(180deg, rgba(29, 29, 31, 0.52), transparent);
+  }
+
+  :root[data-theme='light'] .edge-rail {
+    background: rgba(29, 29, 31, 0.14);
+  }
+
+  :root[data-theme='light'] .edge-rail__fill {
+    background: linear-gradient(180deg, rgba(29, 29, 31, 0.5), #1d1d1f);
+  }
+
+  :root[data-theme='light'] .cinema-loader {
+    background: #f5f5f7;
+  }
+
+  :root[data-theme='light'] .cinema-loader__brand {
+    color: #1d1d1f;
+  }
+
+  :root[data-theme='light'] .cinema-loader__bar {
+    background: rgba(29, 29, 31, 0.14);
+  }
+
+  :root[data-theme='light'] .cinema-loader__bar i {
+    background: #1d1d1f;
+  }
+
+  /* Minimal Siyah / Beyaz Arka Plan Geçiş Noktası (kalabalık SIFIR!) */
+  .theme-dot {
+    position: fixed;
+    inset-block-start: clamp(16px, 2.2vw, 24px);
+    inset-inline-end: clamp(16px, 2.2vw, 24px);
+    z-index: 16;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 245, 247, 0.2);
+    background: rgba(18, 18, 20, 0.45);
+    color: rgba(245, 245, 247, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0.68;
+    transition:
+      opacity 0.25s var(--ease-apple),
+      transform 0.25s var(--ease-apple),
+      background-color 0.25s var(--ease-apple),
+      border-color 0.25s var(--ease-apple),
+      color 0.25s var(--ease-apple);
+  }
+
+  .theme-dot:hover {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+
+  :root[data-theme='light'] .theme-dot {
+    border-color: rgba(29, 29, 31, 0.18);
+    background: rgba(255, 255, 255, 0.72);
+    color: #1d1d1f;
+  }
+
   @media (max-width: 720px) {
     .cinema-track {
-      block-size: 980vh;
+      block-size: 1120vh;
     }
 
     .story-beat--left,
