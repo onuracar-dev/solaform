@@ -112,10 +112,10 @@
 }
 
 @layer stage {
-  /* 920vh sinematik kaydırma rayı — akıcı, acele etmeyen film ritmi */
+  /* 1160vh sinematik kaydırma rayı — 4+1 dubleks oda oda akıcı film ritmi */
   .cinema-track {
     position: relative;
-    block-size: 960vh;
+    block-size: 1160vh;
     inline-size: 100%;
     background: var(--bg-void);
   }
@@ -195,7 +195,7 @@
   }
 
   .story-beat--bottom-center {
-    inset-block-end: clamp(2.8rem, 7vh, 5.2rem);
+    inset-block-end: clamp(4.5rem, 10vh, 6.8rem);
     inset-inline-start: 50%;
     text-align: center;
     justify-items: center;
@@ -430,7 +430,7 @@
 
   @media (max-width: 720px) {
     .cinema-track {
-      block-size: 860vh;
+      block-size: 980vh;
     }
 
     .story-beat--left,
