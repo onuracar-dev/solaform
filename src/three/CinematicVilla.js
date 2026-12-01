@@ -286,9 +286,9 @@ export class CinematicVillaController {
       new THREE.Vector3(2.75, 3.68, -3.62),  // 12 (0.462): ARA SAHANLIK SOL (yumuşak U-dönüş başlangıcı)
       new THREE.Vector3(4.58, 3.82, -3.62),  // 13 (0.500): ARA SAHANLIK SAĞ (üst merdiven koluna tam hizalı!)
       new THREE.Vector3(4.65, 4.65, -1.92),  // 14 (0.538): ÜST MERDİVEN TIRMANIŞI (basamaklardan 2. kata yürüyüş!)
-      new THREE.Vector3(4.55, 5.18, -0.40),  // 15 (0.577): Üst merdivenden geniş 2. kat meşe holüne adım!
-      new THREE.Vector3(2.55, 5.18, -0.18),  // 16 (0.615): Yere sağlam oturan cam korkuluk önünden galeriye geçiş
-      new THREE.Vector3(1.02, 5.16, -0.40),  // 17 (0.654): Üst galeri koridoru (meşe parke, 2 tablo, kapalı pencere!)
+      new THREE.Vector3(4.55, 5.18, -0.52),  // 15 (0.577): Üst merdivenden geniş 2. kat meşe holüne adım!
+      new THREE.Vector3(2.55, 5.18, -0.52),  // 16 (0.615): Duvar köşesine hizalı cam korkuluk önünden tam merkez geçiş
+      new THREE.Vector3(1.02, 5.16, -0.45),  // 17 (0.654): Üst galeri koridoru (meşe parke, 2 tablo, kapalı pencere!)
       new THREE.Vector3(1.02, 5.16, 0.42),   // 18 (0.692): Açık ebeveyn süiti kapı merkezi
       new THREE.Vector3(0.72, 5.16, 2.15),   // 19 (0.731): Ebeveyn süiti (12 kanallı yatak + ışıklı butik gardırop)
       new THREE.Vector3(-0.85, 5.26, 3.55),  // 20 (0.769): Açık balkon sürgülü kapı merkezi
