@@ -1367,8 +1367,29 @@ export class CinematicVillaController {
     this.canvas.style.opacity = canvasOpacity.toFixed(4);
   }
 
+  setPaused(nextPaused) {
+    const next = Boolean(nextPaused);
+    if (this.paused === next || this.disposed) return;
+    this.paused = next;
+    if (next) {
+      if (this.rafId) {
+        window.cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+    } else {
+      this.clock.getDelta();
+      this.resize();
+      if (!this.rafId) {
+        this.rafId = window.requestAnimationFrame(this.animate);
+      }
+    }
+  }
+
   animate = () => {
-    if (this.disposed) return;
+    if (this.disposed || this.paused) {
+      this.rafId = 0;
+      return;
+    }
     this.rafId = window.requestAnimationFrame(this.animate);
 
     // KAPALI-FORM ANALİTİK KRİTİK SÖNÜMLÜ YAY:

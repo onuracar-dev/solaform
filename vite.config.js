@@ -6,6 +6,12 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
+    allowedHosts: ['.trycloudflare.com'],
+  },
+  preview: {
+    port: 4173,
+    open: false,
+    allowedHosts: ['.trycloudflare.com'],
   },
   build: {
     chunkSizeWarningLimit: 1100,

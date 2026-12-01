@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CinematicVillaController } from './three/CinematicVilla';
 import TurkeyEarthLayer from './components/TurkeyEarthLayer';
+import FloatingDock from './components/FloatingDock';
+import LandPreviewPage from './pages/LandPreviewPage';
+import SystemPage from './pages/SystemPage';
+import TypologiesPage from './pages/TypologiesPage';
+import StartPage from './pages/StartPage';
+import { NAV_PAGES } from './data/solaformData';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smoothstep = (e0, e1, x) => {
@@ -14,6 +20,13 @@ function beatEnvelope(p, inStart, inEnd, outStart, outEnd) {
   const alpha = fadeIn * fadeOut;
   const yShift = (1 - fadeIn) * 22 - (1 - fadeOut) * 14;
   return { alpha, yShift };
+}
+
+const VALID_PAGE_IDS = new Set(NAV_PAGES.map((p) => p.id));
+
+function parsePageFromHash() {
+  const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0].trim().toLowerCase();
+  return VALID_PAGE_IDS.has(raw) ? raw : 'home';
 }
 
 // V6.2 27-noktalı spline + yumuşak drone->uydu Türkiye geçişiyle birebir senkron hikâye aralıkları
@@ -109,12 +122,91 @@ export default function App() {
   const beatHiddenRef = useRef(STORY_BEATS.map((_, i) => i !== 0));
   const lastDomPRef = useRef(-1);
   const whisperRef = useRef(null);
+  const atFinaleRef = useRef(false);
+  const savedHomeScrollRef = useRef(0);
+  const activePageRef = useRef(parsePageFromHash());
 
+  const [activePage, setActivePage] = useState(parsePageFromHash);
   const [theme, setTheme] = useState(getInitialTheme);
   const [loadPct, setLoadPct] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [atFinale, setAtFinale] = useState(false);
+  const [dockManualOpen, setDockManualOpen] = useState(false);
 
-  // Sadece arka plan temasını (Siyah <-> Beyaz) HTML + 3D sahneye senkron uygula
+  // Sayfalar arası kesintisiz bağlam aktarımı (Arazi <-> Tipolojiler <-> Başla)
+  const [selectedRegionId, setSelectedRegionId] = useState('bolu');
+  const [inspectTypologyId, setInspectTypologyId] = useState(null);
+  const [startPresetRegionId, setStartPresetRegionId] = useState('bolu');
+
+  // Sayfa geçiş fonksiyonu (destekleyen tarayıcılarda yerel View Transitions API kullanır!)
+  const navigateTo = useCallback((nextId) => {
+    const target = VALID_PAGE_IDS.has(nextId) ? nextId : 'home';
+    const current = activePageRef.current;
+
+    if (current === target) {
+      if (target !== 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (current === 'home') {
+      savedHomeScrollRef.current = window.scrollY;
+    }
+
+    const nextHash = target === 'home' ? '#/' : `#/${target}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+
+    const commitSwitch = () => {
+      activePageRef.current = target;
+      setActivePage(target);
+      setDockManualOpen(false);
+    };
+
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(commitSwitch);
+    } else {
+      commitSwitch();
+    }
+  }, []);
+
+  // Tarayıcı geri/ileri (hashchange) senkronizasyonu
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parsePageFromHash();
+      if (activePageRef.current === 'home' && parsed !== 'home') {
+        savedHomeScrollRef.current = window.scrollY;
+      }
+      activePageRef.current = parsed;
+      setActivePage(parsed);
+      setDockManualOpen(false);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Sayfa değişince 3B GPU döngüsünü duraklat/devam ettir & kaydırma konumunu koru
+  useEffect(() => {
+    const isHome = activePage === 'home';
+    controllerRef.current?.setPaused(!isHome);
+
+    if (isHome) {
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: savedHomeScrollRef.current, behavior: 'instant' });
+        const el = trackRef.current;
+        if (el && controllerRef.current) {
+          const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+          controllerRef.current.setTargetProgress(clamp01(window.scrollY / scrollable));
+        }
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activePage]);
+
+  // Siyah <-> Beyaz arka plan temasını HTML + 3B sahneye senkron uygula
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
@@ -133,7 +225,13 @@ export default function App() {
 
     const applyVisualProgress = (p) => {
       progressRef.current = p;
-      // V6 sıfır-titreme DOM optimizasyonu: değer değişmediyse gereksiz style recalc tetikleme!
+      // Sadece eşik geçişinde 1 kez state güncelle (kaydırma sırasında sıfır React re-render!)
+      const nowFinale = p >= 0.955;
+      if (nowFinale !== atFinaleRef.current) {
+        atFinaleRef.current = nowFinale;
+        setAtFinale(nowFinale);
+      }
+
       if (Math.abs(p - lastDomPRef.current) < 0.00003) return;
       lastDomPRef.current = p;
 
@@ -163,7 +261,8 @@ export default function App() {
         node.style.opacity = alpha.toFixed(4);
 
         if (beat.align === 'center') {
-          node.style.transform = `translate3d(-50%, calc(-50% + ${yShift.toFixed(1)}px), 0)`;
+          const finaleLift = beat.isFinale ? -28 : 0;
+          node.style.transform = `translate3d(-50%, calc(-50% + ${(yShift + finaleLift).toFixed(1)}px), 0)`;
         } else if (beat.align === 'bottom-center') {
           node.style.transform = `translate3d(-50%, ${yShift.toFixed(1)}px, 0)`;
         } else {
@@ -183,9 +282,14 @@ export default function App() {
     });
     controllerRef.current = controller;
 
+    if (activePageRef.current !== 'home') {
+      controller.setPaused(true);
+    }
+
     applyVisualProgress(0);
 
     const onScroll = () => {
+      if (activePageRef.current !== 'home') return;
       const el = trackRef.current;
       if (!el) return;
       const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
@@ -194,6 +298,7 @@ export default function App() {
     };
 
     const onResize = () => {
+      if (activePageRef.current !== 'home') return;
       controller.resize();
       onScroll();
     };
@@ -213,10 +318,41 @@ export default function App() {
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
+  const handleInspectTypology = useCallback(
+    (id) => {
+      setInspectTypologyId(id);
+      navigateTo('tipolojiler');
+    },
+    [navigateTo]
+  );
+
+  const handleOpenOnMap = useCallback(
+    (id) => {
+      setSelectedRegionId(id);
+      navigateTo('arazi');
+    },
+    [navigateTo]
+  );
+
+  const handleStartWithRegion = useCallback(
+    (id) => {
+      setStartPresetRegionId(id);
+      navigateTo('basla');
+    },
+    [navigateTo]
+  );
+
+  const isHome = activePage === 'home';
+  const dockVisible = !isHome || atFinale || dockManualOpen;
+  const showLoader = isHome && !loaded;
+
   return (
     <>
-      {/* Model yüklenirken minimal perde */}
-      <div className={`cinema-loader ${loaded ? 'cinema-loader--done' : ''}`} aria-hidden={loaded}>
+      {/* 3B model yüklenirken yalnızca Ana Sahne'de minimal perde */}
+      <div
+        className={`cinema-loader ${!showLoader ? 'cinema-loader--done' : ''}`}
+        aria-hidden={!showLoader}
+      >
         <div className="cinema-loader__inner">
           <span className="cinema-loader__brand">SolaForm</span>
           <div className="cinema-loader__bar">
@@ -225,76 +361,75 @@ export default function App() {
         </div>
       </div>
 
-      {/* Minimal Siyah / Beyaz Arka Plan Geçiş Noktası */}
-      <button
-        type="button"
-        className="theme-dot"
-        onClick={toggleTheme}
-        aria-label={theme === 'dark' ? 'Beyaz arka plana geç' : 'Siyah arka plana geç'}
-        title={theme === 'dark' ? 'Beyaz Arka Plan' : 'Siyah Arka Plan'}
+      {/* Yüzen Cam Dock + Sağ Üst Minimal Kontroller */}
+      <FloatingDock
+        activePage={activePage}
+        visible={dockVisible}
+        onNavigate={navigateTo}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        dockManualOpen={dockManualOpen}
+        onToggleManualDock={() => setDockManualOpen((v) => !v)}
+        atFinale={atFinale}
+      />
+
+      {/* Ana Sahne Sağ Kenar 2px Jilet İlerleme Çizgisi */}
+      {isHome && (
+        <div className="edge-rail" aria-hidden="true">
+          <div className="edge-rail__fill" />
+        </div>
+      )}
+
+      {/* ANA SAHNE — 3B Sinematik Kaydırma Deneyimi (Alt sayfalarda GPU duraklatılarak bellekte tutulur!) */}
+      <main
+        ref={trackRef}
+        className={`cinema-track ${!isHome ? 'cinema-track--hidden' : ''}`}
+        aria-hidden={!isHome}
       >
-        {theme === 'dark' ? (
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <circle cx="12" cy="12" r="4.5" />
-            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-          </svg>
-        ) : (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-          </svg>
-        )}
-      </button>
-
-      {/* Sağ kenar 2px jilet ilerleme çizgisi */}
-      <div className="edge-rail" aria-hidden="true">
-        <div className="edge-rail__fill" />
-      </div>
-
-      {/* Ana Sinematik Kaydırma Sahnesi */}
-      <main ref={trackRef} className="cinema-track">
         <div className="cinema-viewport">
-          {/* Katman 1: Evden gökyüzüne çıkınca beliren Türkiye uydu haritası */}
-          <TurkeyEarthLayer progressRef={progressRef} />
-
-          {/* Katman 2: Cycles AgX Bake Edilmiş 3D Villa + L-Merdiven Uçuş Kamerası */}
+          <TurkeyEarthLayer progressRef={progressRef} paused={!isHome} />
           <canvas
             ref={canvasRef}
             className="cinema-canvas"
-            aria-label="SolaForm biyoklimatik 3D mimari deneyimi"
+            aria-label="SolaForm 4+1 biyoklimatik dubleks 3B sahnesi"
           />
-
-          {/* Katman 3: Yumuşak kenar vinyeti */}
           <div className="cinema-vignette" aria-hidden="true" />
 
-          {/* Katman 4: Kısa, öz, Apple tarzı fade-in/out tipografi */}
           <div className="cinema-story">
-            {STORY_BEATS.map((beat, idx) => (
+            {STORY_BEATS.map((beat, index) => (
               <section
                 key={beat.id}
                 ref={(el) => {
-                  beatRefs.current[idx] = el;
+                  beatRefs.current[index] = el;
                 }}
-                className={`story-beat story-beat--${beat.align} story-beat--${beat.surface}`}
-                style={{ opacity: idx === 0 ? 1 : 0 }}
+                className={`story-beat story-beat--${beat.align} story-beat--${beat.surface} ${
+                  beat.isHero ? 'story-beat--hero' : ''
+                } ${beat.isFinale ? 'story-beat--finale' : ''}`}
               >
                 <span className="story-eyebrow">{beat.eyebrow}</span>
-                {beat.isFinale ? (
-                  <h2 className="story-headline story-headline--finale">
-                    <span className="story-headline--dim">{beat.headlineDim}</span>
-                    {beat.headline}
-                  </h2>
-                ) : beat.isHero ? (
+                {beat.headlineDim && (
+                  <p className="story-headline story-headline--finale story-headline--dim">
+                    {beat.headlineDim}
+                  </p>
+                )}
+                {beat.isHero ? (
                   <h1 className="story-headline story-headline--hero">{beat.headline}</h1>
                 ) : (
-                  <h2 className="story-headline">{beat.headline}</h2>
+                  <h2
+                    className={`story-headline ${
+                      beat.isFinale ? 'story-headline--finale' : ''
+                    }`}
+                  >
+                    {beat.headline}
+                  </h2>
                 )}
                 {beat.sub && <p className="story-sub">{beat.sub}</p>}
                 {beat.layers && (
-                  <div className="layer-whisper" aria-label="Duvar katmanları">
-                    {beat.layers.map((layerName) => (
-                      <span key={layerName}>
+                  <div className="layer-whisper" aria-label="5 duvar katmanı">
+                    {beat.layers.map((layer) => (
+                      <span key={layer}>
                         <i aria-hidden="true" />
-                        {layerName}
+                        {layer}
                       </span>
                     ))}
                   </div>
@@ -303,13 +438,45 @@ export default function App() {
             ))}
           </div>
 
-          {/* Açılış fısıltı kaydırma ipucu */}
           <div ref={whisperRef} className="scroll-whisper" aria-hidden="true">
-            <span className="scroll-whisper__text">Kaydır</span>
+            <span className="scroll-whisper__text">KAYDIR</span>
             <span className="scroll-whisper__line" />
           </div>
         </div>
       </main>
+
+      {/* ALT SAYFALAR — Ana Sahne Estetiğinde 4 İleri CSS Sayfası */}
+      {!isHome && (
+        <div className="page-stage" key={activePage}>
+          {activePage === 'arazi' && (
+            <LandPreviewPage
+              selectedId={selectedRegionId}
+              onSelectRegion={setSelectedRegionId}
+              onInspectTypology={handleInspectTypology}
+              onStartWithRegion={handleStartWithRegion}
+              theme={theme}
+            />
+          )}
+
+          {activePage === 'sistem' && <SystemPage onNavigate={navigateTo} />}
+
+          {activePage === 'tipolojiler' && (
+            <TypologiesPage
+              initialInspectId={inspectTypologyId}
+              onClearInspect={() => setInspectTypologyId(null)}
+              onOpenOnMap={handleOpenOnMap}
+              onStartWithTypology={handleStartWithRegion}
+            />
+          )}
+
+          {activePage === 'basla' && (
+            <StartPage
+              presetRegionId={startPresetRegionId}
+              onNavigate={navigateTo}
+            />
+          )}
+        </div>
+      )}
     </>
   );
 }

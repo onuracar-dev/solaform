@@ -17,12 +17,20 @@ const smoothstep = (e0, e1, x) => {
  * Evden gökyüzüne çıkıldığında kesintisiz olarak Bolu orman yamacından
  * tüm Türkiye görünümüne uzaklaşan filigransız koyu sinematik uydu haritası.
  */
-export default function TurkeyEarthLayer({ progressRef }) {
+export default function TurkeyEarthLayer({ progressRef, paused = false }) {
   const containerRef = useRef(null);
   const wrapRef = useRef(null);
   const pinRef = useRef(null);
   const coordRef = useRef(null);
   const mapRef = useRef(null);
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused && mapRef.current) {
+      window.requestAnimationFrame(() => mapRef.current?.resize());
+    }
+  }, [paused]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -112,6 +120,7 @@ export default function TurkeyEarthLayer({ progressRef }) {
 
     const syncMap = () => {
       rafId = window.requestAnimationFrame(syncMap);
+      if (pausedRef.current) return;
       const p = progressRef.current;
       if (Math.abs(p - lastP) < 0.00008) return;
       lastP = p;

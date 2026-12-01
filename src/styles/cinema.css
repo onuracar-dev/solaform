@@ -3,7 +3,7 @@
    İleri CSS: @layer, @property, color-mix(), mask-image, clip-path, svh/dvh
    ========================================================================== */
 
-@layer reset, tokens, base, stage, typography, overlay;
+@layer reset, tokens, base, stage, typography, overlay, pages, dock, modals;
 
 @property --scroll-p {
   syntax: '<number>';
@@ -181,7 +181,12 @@
     inline-size: min(90vw, 46rem);
     display: grid;
     gap: 0.75rem;
+    opacity: 0;
     will-change: opacity, transform;
+  }
+
+  .story-beat--hero {
+    opacity: 1;
   }
 
   .story-beat::before {
@@ -513,24 +518,34 @@
     background: #1d1d1f;
   }
 
-  /* Minimal Siyah / Beyaz Arka Plan Geçiş Noktası (kalabalık SIFIR!) */
-  .theme-dot {
+  .cinema-track--hidden {
+    display: none;
+  }
+
+  /* Sağ üst minimal kontrol grubu: Tema geçişi + Ana sahne hızlı menü noktası */
+  .top-chrome {
     position: fixed;
     inset-block-start: clamp(16px, 2.2vw, 24px);
     inset-inline-end: clamp(16px, 2.2vw, 24px);
-    z-index: 16;
-    inline-size: 34px;
-    block-size: 34px;
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chrome-dot {
+    inline-size: 36px;
+    block-size: 36px;
     border-radius: 999px;
     border: 1px solid rgba(245, 245, 247, 0.2);
-    background: rgba(18, 18, 20, 0.45);
-    color: rgba(245, 245, 247, 0.86);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(18, 18, 20, 0.52);
+    color: rgba(245, 245, 247, 0.88);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
     display: grid;
     place-items: center;
     cursor: pointer;
-    opacity: 0.68;
+    opacity: 0.78;
     transition:
       opacity 0.25s var(--ease-apple),
       transform 0.25s var(--ease-apple),
@@ -539,14 +554,39 @@
       color 0.25s var(--ease-apple);
   }
 
-  .theme-dot:hover {
+  .chrome-dot:hover,
+  .chrome-dot:focus-visible,
+  .chrome-dot.is-open {
     opacity: 1;
     transform: scale(1.06);
   }
 
-  :root[data-theme='light'] .theme-dot {
-    border-color: rgba(29, 29, 31, 0.18);
-    background: rgba(255, 255, 255, 0.72);
+  .chrome-dot__bars {
+    display: grid;
+    gap: 4px;
+    inline-size: 13px;
+  }
+
+  .chrome-dot__bars i {
+    display: block;
+    block-size: 1.5px;
+    inline-size: 100%;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.28s var(--ease-apple);
+  }
+
+  .chrome-dot--menu.is-open .chrome-dot__bars i:first-child {
+    transform: translateY(2.75px) rotate(45deg);
+  }
+
+  .chrome-dot--menu.is-open .chrome-dot__bars i:last-child {
+    transform: translateY(-2.75px) rotate(-45deg);
+  }
+
+  :root[data-theme='light'] .chrome-dot {
+    border-color: rgba(29, 29, 31, 0.16);
+    background: rgba(255, 255, 255, 0.78);
     color: #1d1d1f;
   }
 
