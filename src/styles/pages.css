@@ -25,6 +25,32 @@
     --dock-indicator: color-mix(in oklab, #f5f5f7 15%, transparent);
     --btn-primary-bg: #f5f5f7;
     --btn-primary-ink: #0a0a0c;
+
+    /* Mimari Kesit Semantik Renkleri (Karanlık Alacakaranlık Stüdyo) */
+    --sec-warm-glow: #e8b566;
+    --sec-interior-top: #1c1916;
+    --sec-interior-bot: #121113;
+    --sec-balcony-void: rgba(255, 255, 255, 0.03);
+    --sec-attic: #151417;
+    --sec-wall-core: #2c2827;
+    --sec-wall-stroke: rgba(245, 245, 247, 0.28);
+    --sec-travertine: #cab99e;
+    --sec-slab: #383b42;
+    --sec-foundation: #2a2c32;
+    --sec-roof-top: #2f333b;
+    --sec-roof-bot: #1a1c22;
+    --sec-roof-edge: rgba(245, 245, 247, 0.24);
+    --sec-roof-seam: rgba(255, 255, 255, 0.34);
+    --sec-frame: #0f1014;
+    --sec-furniture: #3c3631;
+    --sec-furniture-hi: #564e46;
+    --sec-furniture-dark: #25201c;
+    --sec-furniture-line: rgba(245, 245, 247, 0.16);
+    --sec-cushion: #cbbba6;
+    --sec-earth-line: rgba(245, 245, 247, 0.12);
+    --sec-trunk: #5f4e3d;
+    --sec-foliage: #475a47;
+    --sec-foliage-hi: #667c63;
   }
 
   :root[data-theme='light'] {
@@ -47,6 +73,32 @@
     --dock-indicator: color-mix(in oklab, #1d1d1f 10%, transparent);
     --btn-primary-bg: #1d1d1f;
     --btn-primary-ink: #f5f5f7;
+
+    /* Mimari Kesit Semantik Renkleri (Beyaz Stüdyo Monografi) */
+    --sec-warm-glow: #f5ce8a;
+    --sec-interior-top: #f7f3eb;
+    --sec-interior-bot: #eee8dc;
+    --sec-balcony-void: rgba(29, 29, 31, 0.04);
+    --sec-attic: #e8e3d9;
+    --sec-wall-core: #b56c54;
+    --sec-wall-stroke: rgba(29, 29, 31, 0.34);
+    --sec-travertine: #d9cbb3;
+    --sec-slab: #c2c5cc;
+    --sec-foundation: #8a8f99;
+    --sec-roof-top: #3e424c;
+    --sec-roof-bot: #23262e;
+    --sec-roof-edge: rgba(29, 29, 31, 0.45);
+    --sec-roof-seam: rgba(255, 255, 255, 0.48);
+    --sec-frame: #1d1f24;
+    --sec-furniture: #a29587;
+    --sec-furniture-hi: #c4b8aa;
+    --sec-furniture-dark: #5e5349;
+    --sec-furniture-line: rgba(29, 29, 31, 0.22);
+    --sec-cushion: #ded4c6;
+    --sec-earth-line: rgba(29, 29, 31, 0.14);
+    --sec-trunk: #6e5945;
+    --sec-foliage: #6e8569;
+    --sec-foliage-hi: #8fa889;
   }
 }
 
@@ -821,22 +873,26 @@
   }
 
   .cladding-pill__swatch {
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: 20px;
+    block-size: 20px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
   }
 
   .wall-studio {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
     gap: clamp(20px, 3vw, 36px);
     align-items: stretch;
   }
 
   .wall-iso-stage {
     position: relative;
-    min-block-size: 420px;
+    min-block-size: 460px;
     border-radius: 26px;
     border: 1px solid var(--border-subtle);
     background:
@@ -844,17 +900,17 @@
       var(--surface-card);
     display: grid;
     place-items: center;
-    padding: 36px 24px 56px;
+    padding: 40px 24px 58px;
     overflow: hidden;
   }
 
   .wall-iso-stack {
     position: relative;
-    inline-size: 186px;
-    block-size: 256px;
-    margin-block-start: 18px;
+    inline-size: 202px;
+    block-size: 274px;
+    margin-block-start: 22px;
     transform-style: preserve-3d;
-    transform: perspective(1250px) rotateX(10deg) rotateY(-28deg);
+    transform: perspective(1350px) rotateX(11deg) rotateY(-30deg);
   }
 
   .wall-iso-slab {
@@ -866,7 +922,7 @@
     cursor: pointer;
     transform-style: preserve-3d;
     transform: translate3d(
-      calc((var(--slab-idx, 0) - 2) * 34px),
+      calc((var(--slab-idx, 0) - 2) * 38px),
       calc((var(--slab-idx, 0) - 2) * 8px),
       var(--slab-z, 0px)
     );
@@ -875,73 +931,81 @@
       filter 0.32s ease;
   }
 
-  /* İleri CSS :has() — seçili olmayan katmanlar opaklığını koruyarak zarifçe kararır (sıfır metin karışması!) */
+  /* İleri CSS :has() — seçili olmayan PBR plakalar tam opaklıkla hafifçe kararır, dokusu net kalır */
   .wall-iso-stack:has(.is-selected) .wall-iso-slab:not(.is-selected) {
-    filter: brightness(0.62) saturate(0.82);
+    filter: brightness(0.68) saturate(0.86);
   }
 
   .wall-iso-slab.is-selected {
     transform: translate3d(
-      calc((var(--slab-idx, 0) - 2) * 34px),
-      calc((var(--slab-idx, 0) - 2) * 8px - 34px),
-      calc(var(--slab-z, 0px) + 12px)
+      calc((var(--slab-idx, 0) - 2) * 38px),
+      calc((var(--slab-idx, 0) - 2) * 8px - 38px),
+      calc(var(--slab-z, 0px) + 14px)
     );
-    filter: brightness(1.06);
+    filter: brightness(1.06) contrast(1.04);
   }
 
   .wall-iso-slab__front {
     position: absolute;
     inset: 0;
     border-radius: 10px;
-    background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%, rgba(0, 0, 0, 0.24) 100%),
-      var(--slab-face);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    text-align: start;
-    color: #f5f5f7;
-    box-shadow: 0 18px 34px -16px rgba(0, 0, 0, 0.6);
+    background-color: var(--slab-face);
+    background-image:
+      linear-gradient(148deg, rgba(255, 255, 255, 0.14) 0%, transparent 38%, rgba(0, 0, 0, 0.26) 100%),
+      var(--slab-tex);
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 20px 38px -16px rgba(0, 0, 0, 0.68);
     transition: border-color 0.28s ease, box-shadow 0.28s ease;
   }
 
   .wall-iso-slab.is-selected .wall-iso-slab__front {
     border-color: var(--accent-gold);
     box-shadow:
-      0 22px 42px -12px rgba(0, 0, 0, 0.75),
-      0 0 0 1px var(--accent-gold);
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 26px 48px -12px rgba(0, 0, 0, 0.8),
+      0 0 0 1.5px var(--accent-gold);
   }
 
-  .wall-iso-slab__num {
-    font-size: 0.68rem;
+  /* Yazısız saf PBR yüzey: sadece köşede fısıltı gibi cam indeks rozeti */
+  .wall-iso-slab__badge {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-start: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(10, 12, 16, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #f5f5f7;
+    font-size: 0.64rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    opacity: 0.8;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-  }
-
-  .wall-iso-slab__name {
-    font-size: 0.86rem;
-    font-weight: 600;
-    line-height: 1.25;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
-  }
-
-  .wall-iso-slab__mm {
-    font-size: 0.7rem;
+    letter-spacing: 0.14em;
     font-variant-numeric: tabular-nums;
-    opacity: 0.85;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .wall-iso-slab.is-selected .wall-iso-slab__badge {
+    background: rgba(16, 14, 10, 0.78);
+    border-color: var(--accent-gold);
+    color: #f5d393;
   }
 
   .wall-iso-slab__edge-right {
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
-    inline-size: var(--slab-thick, 16px);
-    background: var(--slab-side);
+    inline-size: var(--slab-thick, 18px);
+    background-color: var(--slab-side);
+    background-image:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.62)),
+      var(--slab-tex);
+    background-size: auto 100%;
+    background-position: right center;
     transform-origin: right center;
     transform: rotateY(90deg);
     border-radius: 0 4px 4px 0;
@@ -951,8 +1015,13 @@
     position: absolute;
     inset-inline: 0;
     inset-block-start: 0;
-    block-size: var(--slab-thick, 16px);
-    background: color-mix(in oklab, var(--slab-face) 82%, #ffffff);
+    block-size: var(--slab-thick, 18px);
+    background-color: var(--slab-face);
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.14)),
+      var(--slab-tex);
+    background-size: 100% auto;
+    background-position: top center;
     transform-origin: center top;
     transform: rotateX(-90deg);
   }
@@ -981,10 +1050,10 @@
 
   .wall-row {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
-    padding: 13px 16px;
+    gap: 13px;
+    padding: 11px 16px 11px 12px;
     border-radius: 16px;
     border: 1px solid var(--border-subtle);
     background: var(--surface-card);
@@ -1003,11 +1072,39 @@
     background: var(--accent-gold-soft);
   }
 
-  .wall-row__num {
-    font-size: 0.74rem;
+  .wall-row__thumb {
+    position: relative;
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 10px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .wall-row__thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.48));
+  }
+
+  .wall-row__thumb span {
+    position: relative;
+    z-index: 1;
+    font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: var(--accent-gold);
+    color: #f5f5f7;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  .wall-row.is-selected .wall-row__thumb {
+    border-color: var(--accent-gold);
   }
 
   .wall-row__info {
@@ -1034,12 +1131,34 @@
   }
 
   .wall-detail-card {
-    padding: 18px 20px;
+    padding: 16px 18px;
     border-radius: 20px;
     border: 1px solid var(--border-subtle);
     background: var(--surface-elevated);
+  }
+
+  .wall-detail-card__layout {
     display: grid;
-    gap: 8px;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+  }
+
+  .wall-detail-card__swatch {
+    inline-size: 74px;
+    block-size: 96px;
+    border-radius: 14px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 10px 24px -10px rgba(0, 0, 0, 0.55);
+  }
+
+  .wall-detail-card__body {
+    display: grid;
+    gap: 6px;
   }
 
   .wall-detail-card__head {
@@ -1053,13 +1172,13 @@
   }
 
   .wall-detail-card h3 {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     font-weight: 600;
   }
 
   .wall-detail-card p {
-    font-size: 0.86rem;
-    line-height: 1.56;
+    font-size: 0.85rem;
+    line-height: 1.54;
     color: var(--ink-2);
   }
 
@@ -1086,13 +1205,13 @@
   .solar-svg {
     inline-size: 100%;
     block-size: auto;
-    max-block-size: 380px;
+    max-block-size: 420px;
     display: block;
   }
 
   .solar-svg__ground {
     stroke: var(--border-strong);
-    stroke-width: 1.4;
+    stroke-width: 1.5;
   }
 
   .solar-svg__arc {
@@ -1101,36 +1220,78 @@
     stroke-dasharray: 4 6;
   }
 
-  .solar-svg__house {
-    fill: color-mix(in oklab, var(--ink-1) 6%, transparent);
-    stroke: var(--border-strong);
-    stroke-width: 1.5;
+  .solar-svg__foundation {
+    fill: var(--sec-foundation);
+    stroke: var(--sec-wall-stroke);
+    stroke-width: 0.9;
+  }
+
+  .solar-svg__attic {
+    fill: var(--sec-attic);
+  }
+
+  .solar-svg__balcony-void {
+    fill: var(--sec-balcony-void);
   }
 
   .solar-svg__slab {
-    fill: color-mix(in oklab, var(--ink-1) 20%, transparent);
+    fill: var(--sec-slab);
+    stroke: var(--sec-wall-stroke);
+    stroke-width: 0.8;
   }
 
-  .solar-svg__glass {
-    fill: #7ec3ff;
-    opacity: 0.55;
+  .solar-svg__travertine {
+    fill: var(--sec-travertine);
+    stroke: var(--sec-wall-stroke);
+    stroke-width: 0.7;
   }
 
-  .solar-svg__roof {
-    fill: var(--ink-1);
-    opacity: 0.82;
+  .solar-svg__wall-core {
+    fill: var(--sec-wall-core);
+  }
+
+  .solar-svg__furniture {
+    fill: var(--sec-furniture);
+  }
+
+  .solar-svg__furniture-hi {
+    fill: var(--sec-furniture-hi);
+  }
+
+  .solar-svg__furniture-dark {
+    fill: var(--sec-furniture-dark);
+  }
+
+  .solar-svg__cushion {
+    fill: var(--sec-cushion);
+  }
+
+  .solar-svg__foliage {
+    fill: var(--sec-foliage);
+  }
+
+  .solar-svg__foliage-hi {
+    fill: var(--sec-foliage-hi);
   }
 
   .solar-svg__label {
     fill: var(--ink-3);
-    font-size: 9.5px;
+    font-size: 8.6px;
     font-weight: 600;
     letter-spacing: 0.14em;
   }
 
+  .solar-svg__label-sub {
+    fill: var(--ink-3);
+    font-size: 7.4px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    opacity: 0.76;
+  }
+
   .solar-svg__callout {
     fill: var(--accent-gold);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 600;
   }
 

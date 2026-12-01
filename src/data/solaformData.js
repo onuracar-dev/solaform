@@ -204,6 +204,7 @@ export const CLADDING_OPTIONS = [
     density: '520 kg/m³',
     uValue: '0.17 W/m²K',
     swatch: 'linear-gradient(135deg, #6e3f23 0%, #4b2814 54%, #cbbba0 55%, #b3a184 100%)',
+    texture: '/textures/wall_slabs/wall_cedar.jpg',
     faceColor: '#693d22',
     sideColor: '#482613',
     note: 'Hava boşluklu havalandırmalı sedir çıta ve zemin kat traverten taş ikilisi.',
@@ -217,8 +218,9 @@ export const CLADDING_OPTIONS = [
     density: '2.380 kg/m³',
     uValue: '0.18 W/m²K',
     swatch: 'linear-gradient(135deg, #dfd2bc 0%, #c5b396 52%, #b09d7f 100%)',
+    texture: '/textures/wall_slabs/wall_travertine.jpg',
     faceColor: '#cfc0a7',
-    sideColor: '#a6967c',
+    sideColor: '#9c8c72',
     note: 'Yüksek güneş yansıtıcılığı (albedo) ve doğal taş faz kaymasıyla sıcak iklim dostu.',
   },
   {
@@ -230,8 +232,9 @@ export const CLADDING_OPTIONS = [
     density: '1.950 kg/m³',
     uValue: '0.17 W/m²K',
     swatch: 'linear-gradient(135deg, #984632 0%, #783324 55%, #5b2419 100%)',
+    texture: '/textures/wall_slabs/wall_brick.jpg',
     faceColor: '#8d402d',
-    sideColor: '#62291c',
+    sideColor: '#5c2619',
     note: 'Yüzyıllık hava direnci, sıfır boya bakımı ve güçlü termal kütle dengesi.',
   },
 ];
@@ -246,6 +249,7 @@ export const WALL_LAYERS = [
     lambda: '0.13 – 1.15 W/mK',
     detail:
       'Havalandırmalı cephe prensibiyle güneş ışınımını ilk katmanda kırar; ahşap, traverten veya tuğla olarak arazi iklimine göre seçilir.',
+    texture: '/textures/wall_slabs/wall_cedar.jpg',
     faceColor: '#693d22',
     sideColor: '#482613',
   },
@@ -258,8 +262,9 @@ export const WALL_LAYERS = [
     lambda: 'Sd = 0.02 m',
     detail:
       'Dışarıdan rüzgârla gelen nemi tamamen keserken içeride oluşan su buharını dışarı atar; baca etkisiyle yaz sıcağını tahliye eder.',
+    texture: '/textures/wall_slabs/wall_membrane.jpg',
     faceColor: '#25282e',
-    sideColor: '#16181c',
+    sideColor: '#14161a',
   },
   {
     id: 'insulation',
@@ -270,8 +275,9 @@ export const WALL_LAYERS = [
     lambda: '0.035 W/mK',
     detail:
       'Kolon-kiriş ısı köprülerini kesintisiz saran A1 sınıfı yanmaz mineral taşyünü; kışın ısı kaybını, yazın ısı kazanımını minimize eder.',
+    texture: '/textures/wall_slabs/wall_insulation.jpg',
     faceColor: '#b9934c',
-    sideColor: '#8d6d34',
+    sideColor: '#85662f',
   },
   {
     id: 'brick',
@@ -282,8 +288,9 @@ export const WALL_LAYERS = [
     lambda: '0.28 W/mK',
     detail:
       'Çok odacıklı pişmiş toprak bloklar gündüz biriken sıcaklığı depolayıp gece yavaşça salarak iç mekân sıcaklık dalgalanmasını sönümler.',
+    texture: '/textures/wall_slabs/wall_hollow_brick.jpg',
     faceColor: '#a64d36',
-    sideColor: '#7a3523',
+    sideColor: '#733120',
   },
   {
     id: 'plaster',
@@ -294,8 +301,9 @@ export const WALL_LAYERS = [
     lambda: '0.52 W/mK',
     detail:
       'Mineral bazlı kireç sıva iç mekân bağıl nemini doğal olarak %45–55 bandında dengeler; sentetik boya buharı ve yoğuşma oluşturmaz.',
+    texture: '/textures/wall_slabs/wall_plaster.jpg',
     faceColor: '#e5dfd4',
-    sideColor: '#c7bfb2',
+    sideColor: '#bfb7aa',
   },
 ];
 

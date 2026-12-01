@@ -34,6 +34,7 @@ export default function SystemPage({ onNavigate }) {
               thicknessMm: selectedCladding.thicknessMm,
               lambda: `${selectedCladding.lambda} W/mK`,
               detail: selectedCladding.note,
+              texture: selectedCladding.texture,
               faceColor: selectedCladding.faceColor,
               sideColor: selectedCladding.sideColor,
             }
@@ -220,7 +221,10 @@ export default function SystemPage({ onNavigate }) {
                   setActiveLayerId('cladding');
                 }}
               >
-                <span className="cladding-pill__swatch" style={{ background: opt.swatch }} />
+                <span
+                  className="cladding-pill__swatch"
+                  style={{ backgroundImage: `url("${opt.texture}")` }}
+                />
                 <span>{opt.short}</span>
               </button>
             ))}
@@ -228,9 +232,9 @@ export default function SystemPage({ onNavigate }) {
         </div>
 
         <div className="wall-studio">
-          {/* Saf İleri CSS 3D İzometrik Katman Yığını */}
+          {/* Saf İleri CSS 3D İzometrik Cycles PBR Kabartmalı Katman Yığını */}
           <div className="wall-iso-stage">
-            <div className="wall-iso-stack" role="list" aria-label="5 duvar katmanı 3B kesiti">
+            <div className="wall-iso-stack" role="list" aria-label="5 duvar katmanı 3B PBR kesiti">
               {wallLayersWithCladding.map((layer, idx) => {
                 const isSelected = layer.id === activeLayer.id;
                 return (
@@ -240,20 +244,21 @@ export default function SystemPage({ onNavigate }) {
                     className={`wall-iso-slab ${isSelected ? 'is-selected' : ''}`}
                     style={{
                       '--slab-idx': idx,
-                      '--slab-z': `${(4 - idx) * 34}px`,
+                      '--slab-z': `${(4 - idx) * 38}px`,
+                      '--slab-tex': `url("${layer.texture}")`,
                       '--slab-face': layer.faceColor,
                       '--slab-side': layer.sideColor,
-                      '--slab-thick': `${Math.max(14, Math.round(layer.thicknessMm * 0.22))}px`,
+                      '--slab-thick': `${Math.max(15, Math.round(layer.thicknessMm * 0.24))}px`,
                     }}
                     onMouseEnter={() => setActiveLayerId(layer.id)}
                     onFocus={() => setActiveLayerId(layer.id)}
                     onClick={() => setActiveLayerId(layer.id)}
                     aria-pressed={isSelected}
+                    aria-label={`${layer.index} · ${layer.name} (${layer.thicknessMm} mm)`}
+                    title={`${layer.index} · ${layer.name} (${layer.thicknessMm} mm)`}
                   >
                     <span className="wall-iso-slab__front">
-                      <span className="wall-iso-slab__num">{layer.index}</span>
-                      <span className="wall-iso-slab__name">{layer.name}</span>
-                      <span className="wall-iso-slab__mm">{layer.thicknessMm} mm</span>
+                      <span className="wall-iso-slab__badge">{layer.index}</span>
                     </span>
                     <span className="wall-iso-slab__edge-right" aria-hidden="true" />
                     <span className="wall-iso-slab__edge-top" aria-hidden="true" />
@@ -281,7 +286,13 @@ export default function SystemPage({ onNavigate }) {
                     onClick={() => setActiveLayerId(layer.id)}
                     onMouseEnter={() => setActiveLayerId(layer.id)}
                   >
-                    <span className="wall-row__num">{layer.index}</span>
+                    <span
+                      className="wall-row__thumb"
+                      style={{ backgroundImage: `url("${layer.texture}")` }}
+                      aria-hidden="true"
+                    >
+                      <span>{layer.index}</span>
+                    </span>
                     <span className="wall-row__info">
                       <strong>{layer.name}</strong>
                       <em>{layer.role}</em>
@@ -293,14 +304,23 @@ export default function SystemPage({ onNavigate }) {
             </div>
 
             <div className="wall-detail-card" aria-live="polite">
-              <div className="wall-detail-card__head">
-                <Layers size={15} strokeWidth={1.75} />
-                <span>
-                  KATMAN {activeLayer.index} · {activeLayer.thicknessMm} MM · λ {activeLayer.lambda}
-                </span>
+              <div className="wall-detail-card__layout">
+                <div
+                  className="wall-detail-card__swatch"
+                  style={{ backgroundImage: `url("${activeLayer.texture}")` }}
+                  aria-hidden="true"
+                />
+                <div className="wall-detail-card__body">
+                  <div className="wall-detail-card__head">
+                    <Layers size={14} strokeWidth={1.75} />
+                    <span>
+                      KATMAN {activeLayer.index} · {activeLayer.thicknessMm} MM · λ {activeLayer.lambda}
+                    </span>
+                  </div>
+                  <h3>{activeLayer.name}</h3>
+                  <p>{activeLayer.detail}</p>
+                </div>
               </div>
-              <h3>{activeLayer.name}</h3>
-              <p>{activeLayer.detail}</p>
             </div>
           </div>
         </div>
@@ -336,7 +356,7 @@ export default function SystemPage({ onNavigate }) {
               viewBox="0 0 600 350"
               className="solar-svg"
               role="img"
-              aria-label={`Güneş açısı ${sunDeg.toFixed(1)} derece kesit diyagramı`}
+              aria-label={`Güneş açısı ${sunDeg.toFixed(1)} derece mimari ev kesiti diyagramı`}
             >
               <defs>
                 <linearGradient id="sunRayGrad" x1="1" y1="0" x2="0" y2="1">
@@ -348,10 +368,58 @@ export default function SystemPage({ onNavigate }) {
                   <stop offset="45%" stopColor={solarCalc.rayColor} stopOpacity="0.88" />
                   <stop offset="100%" stopColor={solarCalc.rayColor} stopOpacity="0" />
                 </radialGradient>
+
+                {/* Mimari iç mekân sıcak 2700K atmosfer gradyanları */}
+                <linearGradient id="roomGlowUpper" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--sec-warm-glow)" stopOpacity="0.24" />
+                  <stop offset="60%" stopColor="var(--sec-interior-top)" stopOpacity="0.92" />
+                  <stop offset="100%" stopColor="var(--sec-interior-bot)" stopOpacity="1" />
+                </linearGradient>
+                <linearGradient id="roomGlowGround" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--sec-warm-glow)" stopOpacity="0.22" />
+                  <stop offset="55%" stopColor="var(--sec-interior-top)" stopOpacity="0.94" />
+                  <stop offset="100%" stopColor="var(--sec-interior-bot)" stopOpacity="1" />
+                </linearGradient>
+                <radialGradient id="lampHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#ffdca8" stopOpacity="0.85" />
+                  <stop offset="42%" stopColor="#f2b857" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#f2b857" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="hearthGlow" cx="50%" cy="60%" r="55%">
+                  <stop offset="0%" stopColor="#ffbe68" stopOpacity="0.95" />
+                  <stop offset="45%" stopColor="#e87a30" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#e87a30" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="glassLowE" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#b8e0ff" stopOpacity="0.62" />
+                  <stop offset="50%" stopColor="#6eb4ea" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#9cd3ff" stopOpacity="0.56" />
+                </linearGradient>
+                <linearGradient id="poolWaterGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6eb6e6" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#1e496b" stopOpacity="0.94" />
+                </linearGradient>
+                <linearGradient id="roofZincGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--sec-roof-top)" />
+                  <stop offset="100%" stopColor="var(--sec-roof-bot)" />
+                </linearGradient>
+                <linearGradient id="cedarGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#6a3b20" />
+                  <stop offset="50%" stopColor="#854e2c" />
+                  <stop offset="100%" stopColor="#5c321a" />
+                </linearGradient>
+                <linearGradient id="soffitCone" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ffdba2" stopOpacity="0.46" />
+                  <stop offset="100%" stopColor="#ffdba2" stopOpacity="0" />
+                </linearGradient>
+                <pattern id="earthHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-42)">
+                  <line x1="0" y1="0" x2="0" y2="9" stroke="var(--sec-earth-line)" strokeWidth="0.9" />
+                </pattern>
               </defs>
 
-              {/* Zemin çizgisi */}
-              <line x1="36" y1={solarCalc.floorY} x2="564" y2={solarCalc.floorY} className="solar-svg__ground" />
+              {/* Toprak kesit taraması & zemin hattı */}
+              <rect x="34" y={solarCalc.floorY} width="532" height="34" fill="url(#earthHatch)" opacity="0.65" />
+              <line x1="34" y1={solarCalc.floorY} x2="566" y2={solarCalc.floorY} className="solar-svg__ground" />
 
               {/* Güneş yörüngesi kesikli yay */}
               <path
@@ -360,21 +428,238 @@ export default function SystemPage({ onNavigate }) {
                 className="solar-svg__arc"
               />
 
-              {/* Evin Mimari Kesiti (Zemin + Üst Kat + 155cm Kırma Çatı) */}
-              {/* Bina ana gövdesi */}
-              <rect x="118" y="102" width="232" height="208" className="solar-svg__house" />
-              {/* Ara kat döşemesi & konsol silme */}
-              <rect x="118" y="196" width="253" height="10" className="solar-svg__slab" />
-              {/* Zemin kat güney cam açıklığı */}
-              <rect x="345" y="208" width="7" height="100" className="solar-svg__glass" />
-              {/* Üst kat balkon & ebeveyn camı */}
-              <rect x="345" y="114" width="7" height="80" className="solar-svg__glass" />
-              {/* Kırma Kenet Çatı + 155 cm Geniş Saçak */}
-              <polygon
-                points="68,102 234,36 404,102 404,95 234,29 68,95"
-                className="solar-svg__roof"
-              />
-              {/* Salon içi pasif ısınma zemin bandı (kışın parlar!) */}
+              {/* ============================================================
+                  YÜKSEK DETAYLI SOLAFORM 4+1 DUBLEKS MİMARİ YAN KESİTİ
+                  (Zemin = y:310, Güney Cam = x:350, Saçak Ucu = 402.7, 96.5)
+                 ============================================================ */}
+              <g className="solar-house-arch">
+                {/* 1. Bazalt Betonarme Temel Plağı & Sürekli Temel Pabuçları */}
+                <path
+                  d="M 106 310 L 354 310 L 354 322 L 348 322 L 348 333 L 330 333 L 330 322 L 130 322 L 130 333 L 112 333 L 112 322 L 106 322 Z"
+                  className="solar-svg__foundation"
+                />
+
+                {/* 2. Dış Güney Teras, Tik Ahşap Güverte, Ayna Havuz & Zeytin Ağacı */}
+                {/* Tik ahşap teras güvertesi */}
+                <rect x="352" y="307" width="88" height="5.5" rx="1" fill="#8b5d38" />
+                <line x1="352" y1="307.5" x2="440" y2="307.5" stroke="#b98657" strokeWidth="0.8" opacity="0.7" />
+                <rect x="352" y="312.5" width="88" height="3.5" className="solar-svg__foundation" />
+                {/* Teras cam korkuluk */}
+                <rect x="433" y="286" width="3.2" height="21" fill="url(#glassLowE)" stroke="var(--sec-frame)" strokeWidth="0.7" />
+                <line x1="431.5" y1="286" x2="437.5" y2="286" stroke="var(--sec-frame)" strokeWidth="1.5" />
+                {/* Bazalt gömme yansıma havuzu */}
+                <rect x="440" y="309.5" width="60" height="15.5" rx="1.5" className="solar-svg__foundation" />
+                <rect x="443.5" y="312" width="53" height="10.5" rx="1" fill="url(#poolWaterGrad)" />
+                <line x1="448" y1="314" x2="472" y2="314" stroke="#e4f5ff" strokeWidth="0.9" opacity="0.65" />
+                <line x1="478" y1="316.5" x2="492" y2="316.5" stroke="#d5f0ff" strokeWidth="0.7" opacity="0.45" />
+                {/* Minimalist bahçe bollard aydınlatma */}
+                <circle cx="511" cy="296" r="10" fill="url(#lampHalo)" opacity="0.65" />
+                <rect x="509.5" y="295" width="3" height="15" rx="0.8" fill="var(--sec-frame)" />
+                <rect x="509.8" y="296.5" width="2.4" height="2.4" fill="#ffe2a8" />
+                {/* Akdeniz zeytin ağacı silueti (insan & yapı ölçeği!) */}
+                <g className="solar-svg__tree">
+                  <path
+                    d="M 544 310 C 544 294 541 284 543 271 M 543 280 C 538 273 533 268 529 263 M 543 276 C 548 269 553 264 558 260"
+                    fill="none"
+                    stroke="var(--sec-trunk)"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <ellipse cx="531" cy="259" rx="15" ry="10.5" className="solar-svg__foliage" opacity="0.78" />
+                  <ellipse cx="554" cy="257" rx="14" ry="9.5" className="solar-svg__foliage" opacity="0.72" />
+                  <ellipse cx="543" cy="246" rx="17" ry="11.5" className="solar-svg__foliage" opacity="0.88" />
+                  <ellipse cx="544" cy="238" rx="11" ry="7" className="solar-svg__foliage-hi" opacity="0.55" />
+                </g>
+
+                {/* 3. İç Mekân Oda Hacimleri (Üst Kat Ebeveyn Süiti + Zemin Kat Salon) */}
+                {/* Üst Kat İç Hacim */}
+                <rect x="124" y="102" width="192" height="94" fill="url(#roomGlowUpper)" />
+                {/* Üst Kat Gömme Balkon Boşluğu (x=316..350) */}
+                <rect x="316" y="102" width="34" height="94" className="solar-svg__balcony-void" />
+                {/* Zemin Kat Salon İç Hacim */}
+                <rect x="124" y="206" width="224" height="104" fill="url(#roomGlowGround)" />
+
+                {/* 4. Üst Kat Ebeveyn Süiti Mimari İç Detayları */}
+                {/* Tavan sedir ahşap kirişler */}
+                <rect x="124" y="102" width="226" height="4.5" fill="url(#cedarGrad)" opacity="0.9" />
+                {[154, 198, 242, 286].map((bx) => (
+                  <rect key={bx} x={bx} y="106.5" width="5.5" height="4.5" rx="0.6" fill="#5b321a" opacity="0.88" />
+                ))}
+                {/* Sol gömme ceviz gardırop */}
+                <rect x="125" y="118" width="26" height="76" rx="1" className="solar-svg__furniture" />
+                <line x1="138" y1="119" x2="138" y2="193" stroke="var(--sec-furniture-line)" strokeWidth="0.8" />
+                <line x1="135.5" y1="150" x2="135.5" y2="162" stroke="#d5aa68" strokeWidth="1.2" strokeLinecap="round" />
+                <line x1="140.5" y1="150" x2="140.5" y2="162" stroke="#d5aa68" strokeWidth="1.2" strokeLinecap="round" />
+                {/* Ebeveyn yatağı & başlık silueti */}
+                <rect x="160" y="156" width="7" height="38" rx="1.5" className="solar-svg__furniture-dark" />
+                <rect x="167" y="177" width="66" height="13" rx="2.5" className="solar-svg__furniture-hi" />
+                <rect x="168" y="170" width="16" height="7.5" rx="3" className="solar-svg__cushion" />
+                <rect x="166" y="187" width="69" height="4.5" rx="1" className="solar-svg__furniture-dark" />
+                <line x1="170" y1="191.5" x2="170" y2="195" stroke="var(--sec-furniture-dark)" strokeWidth="1.8" />
+                <line x1="231" y1="191.5" x2="231" y2="195" stroke="var(--sec-furniture-dark)" strokeWidth="1.8" />
+                {/* Başucu küre sarkıt avize (2700K sıcak halo) */}
+                <circle cx="177" cy="147" r="16" fill="url(#lampHalo)" />
+                <line x1="177" y1="106.5" x2="177" y2="143" stroke="var(--sec-frame)" strokeWidth="0.8" opacity="0.7" />
+                <circle cx="177" cy="147" r="4" fill="#fff0cf" stroke="#e0b268" strokeWidth="0.8" />
+                {/* Minimalist okuma berjeri */}
+                <path
+                  d="M 264 194 L 266 172 C 266.5 168 272 168 273 172 L 274 182 L 290 182 C 293 182 294 185 293 189 L 291 194 Z"
+                  className="solar-svg__furniture"
+                />
+                <line x1="268" y1="192" x2="266" y2="195.5" stroke="var(--sec-furniture-dark)" strokeWidth="1.5" />
+                <line x1="289" y1="192" x2="291" y2="195.5" stroke="var(--sec-furniture-dark)" strokeWidth="1.5" />
+                {/* Üst kat sıcak meşe parke */}
+                <rect x="124" y="193.5" width="192" height="2.8" fill="#a67446" />
+                {/* Üst kat gömme balkon kayar cam doğrama (x=314..319) */}
+                <rect x="314" y="109" width="5.5" height="87" fill="url(#glassLowE)" />
+                <rect x="314" y="109" width="5.5" height="87" fill="none" stroke="var(--sec-frame)" strokeWidth="1.4" />
+                {/* Balkon tik taban & güney cam korkuluk + üst sedir alın */}
+                <rect x="319" y="193" width="30" height="3.2" fill="#8b5d38" />
+                <rect x="345" y="159" width="5.5" height="37" fill="url(#glassLowE)" />
+                <rect x="345" y="159" width="5.5" height="37" fill="none" stroke="var(--sec-frame)" strokeWidth="1.1" />
+                <line x1="343.5" y1="159" x2="352" y2="159" stroke="var(--sec-frame)" strokeWidth="1.8" />
+                <rect x="345" y="102" width="6.5" height="12" fill="url(#cedarGrad)" />
+
+                {/* 5. Ara Kat Betonarme Döşeme + 62 cm Konsol Traverten Silme & Lineer LED */}
+                <rect x="112" y="196" width="238" height="10" className="solar-svg__slab" />
+                {/* 62 cm konsol traverten ara silme (tam midTipX = 371.1!) */}
+                <polygon points="350,196 371.1,196 371.1,203.5 350,206" className="solar-svg__travertine" />
+                <line x1="350" y1="196" x2="371.1" y2="196" stroke="var(--sec-wall-stroke)" strokeWidth="1" />
+                <rect x="369.5" y="203" width="2" height="3" fill="var(--sec-frame)" />
+                {/* Ara silme altı sıcak mimari LED çizgisi */}
+                <line x1="352" y1="205.5" x2="368" y2="205.5" stroke="#ffd48a" strokeWidth="1.6" opacity="0.85" />
+
+                {/* 6. Zemin Kat Salon Mimari İç Detayları */}
+                {/* Arka plan dubleks merdiven kesit gölgesi (hafif derinlik) */}
+                <g opacity="0.34" className="solar-svg__stairs">
+                  {[0, 1, 2, 3, 4, 5, 6].map((st) => (
+                    <rect
+                      key={st}
+                      x={152 + st * 4.5}
+                      y={292 - st * 12}
+                      width="11"
+                      height="3"
+                      rx="0.6"
+                      fill="#9e6d42"
+                    />
+                  ))}
+                  <line x1="154" y1="296" x2="188" y2="210" stroke="var(--sec-furniture-line)" strokeWidth="1.2" />
+                </g>
+
+                {/* Traverten şömine kütlesi & sıcak kor alevli ocak */}
+                <rect x="124" y="206" width="21" height="101" className="solar-svg__travertine" />
+                <line x1="124" y1="232" x2="145" y2="232" stroke="var(--sec-wall-stroke)" strokeWidth="0.6" opacity="0.45" />
+                <line x1="124" y1="258" x2="145" y2="258" stroke="var(--sec-wall-stroke)" strokeWidth="0.6" opacity="0.45" />
+                <rect x="131" y="276" width="14" height="20" rx="1.2" fill="#141110" />
+                <circle cx="141" cy="288" r="24" fill="url(#hearthGlow)" opacity="0.72" />
+                <path d="M 135 294 Q 138 283 140 290 Q 142 281 144 294 Z" fill="#ff9f43" />
+                <path d="M 137 294 Q 139 287 141 294 Z" fill="#ffe49e" />
+                <rect x="124" y="296" width="24" height="4" rx="0.8" className="solar-svg__foundation" />
+
+                {/* İtalyan bouclé alçak L-koltuk silueti */}
+                <rect x="184" y="277" width="66" height="11" rx="3" className="solar-svg__furniture" />
+                <rect x="186" y="286" width="62" height="13" rx="2.5" className="solar-svg__furniture-hi" />
+                <rect x="182" y="282" width="7" height="18" rx="2" className="solar-svg__furniture" />
+                <rect x="245" y="282" width="7" height="18" rx="2" className="solar-svg__furniture" />
+                <rect x="184" y="298" width="66" height="4.5" rx="1" className="solar-svg__furniture-dark" />
+                <line x1="188" y1="302.5" x2="188" y2="306.5" stroke="var(--sec-furniture-dark)" strokeWidth="1.8" />
+                <line x1="246" y1="302.5" x2="246" y2="306.5" stroke="var(--sec-furniture-dark)" strokeWidth="1.8" />
+
+                {/* Ceviz orta sehpa & seramik vazo */}
+                <rect x="265" y="295" width="38" height="3.5" rx="1" className="solar-svg__furniture-dark" />
+                <line x1="271" y1="298.5" x2="269" y2="306.5" stroke="var(--sec-furniture-dark)" strokeWidth="1.6" />
+                <line x1="297" y1="298.5" x2="299" y2="306.5" stroke="var(--sec-furniture-dark)" strokeWidth="1.6" />
+                <path d="M 281 295 C 279 290 280 286 283 285 C 286 286 287 290 285 295 Z" className="solar-svg__cushion" />
+
+                {/* Minimalist lineer salon sarkıt aydınlatma */}
+                <circle cx="242" cy="237" r="24" fill="url(#lampHalo)" opacity="0.72" />
+                <line x1="222" y1="206" x2="222" y2="233" stroke="var(--sec-frame)" strokeWidth="0.7" opacity="0.65" />
+                <line x1="262" y1="206" x2="262" y2="233" stroke="var(--sec-frame)" strokeWidth="0.7" opacity="0.65" />
+                <rect x="216" y="233" width="52" height="3.2" rx="1.6" fill="var(--sec-frame)" />
+                <line x1="219" y1="236" x2="265" y2="236" stroke="#ffe1a3" strokeWidth="1.4" />
+
+                {/* Zemin kat altın meşe parke */}
+                <rect x="124" y="306.5" width="226" height="3.5" fill="#b4804c" />
+
+                {/* Güney Tam Boy Üçlü Low-E Kayar Cam Cephe (x=345..352) */}
+                <rect x="345" y="206" width="7" height="103" fill="url(#glassLowE)" />
+                <line x1="346.5" y1="224" x2="350.5" y2="216" stroke="#ffffff" strokeWidth="0.8" opacity="0.45" />
+                <line x1="346.5" y1="274" x2="350.5" y2="264" stroke="#ffffff" strokeWidth="0.8" opacity="0.35" />
+                <rect x="345" y="206" width="7" height="103" fill="none" stroke="var(--sec-frame)" strokeWidth="1.6" />
+                <line x1="348.5" y1="206" x2="348.5" y2="309" stroke="var(--sec-frame)" strokeWidth="0.8" opacity="0.65" />
+
+                {/* 7. Sol (Kuzey) 5 Katmanlı Kesit Duvarı (Sedir + Traverten + Taşyünü + İzotuğla!) */}
+                {/* Dış kabuk: Üstte füme sedir, altta honlu traverten */}
+                <rect x="110" y="102" width="4" height="94" fill="url(#cedarGrad)" />
+                <rect x="110" y="196" width="4" height="114" className="solar-svg__travertine" />
+                {/* Kesintisiz 12 cm taşyünü yalıtım ceketi */}
+                <rect x="114" y="102" width="4" height="208" fill="#c99d4a" opacity="0.92" />
+                {/* 15 cm boşluklu izotuğla + kireç sıva */}
+                <rect x="118" y="102" width="6" height="208" className="solar-svg__wall-core" />
+                <rect x="110" y="102" width="14" height="208" fill="none" stroke="var(--sec-wall-stroke)" strokeWidth="0.9" />
+
+                {/* 8. Klinker Tuğla Şömine Bacası (Batı çatı eğiminden yükselir) */}
+                <g className="solar-svg__chimney">
+                  <rect x="128" y="30" width="20" height="54" fill="#8b3b28" stroke="var(--sec-wall-stroke)" strokeWidth="0.8" />
+                  {[38, 45, 52, 59, 66].map((cy) => (
+                    <line key={cy} x1="128" y1={cy} x2="148" y2={cy} stroke="#552116" strokeWidth="0.7" opacity="0.75" />
+                  ))}
+                  {/* Şapka yağmurluğu */}
+                  <polygon points="124,30 138,25 152,30 152,32.5 124,32.5" fill="var(--sec-frame)" />
+                </g>
+
+                {/* 9. Kırma Kenet Çatı, Ahşap Çatı Makası, Taşyünü Çatı Yalıtımı & 155 cm Sedir Saçak */}
+                {/* Çatı arası koyu üçgen hacim */}
+                <polygon points="114,98 234,34 352,98" className="solar-svg__attic" />
+                {/* Çatı altı kesintisiz taşyünü yalıtım bandı */}
+                <polyline
+                  points="115,96 234,35 351,96"
+                  fill="none"
+                  stroke="#c99d4a"
+                  strokeWidth="3.5"
+                  opacity="0.85"
+                />
+                {/* Ahşap kırma çatı makas elemanları (mertek, gergi, baba & payandalar) */}
+                <g stroke="#7d5230" strokeWidth="2.2" strokeLinecap="round" opacity="0.9">
+                  <line x1="120" y1="98" x2="234" y2="39" />
+                  <line x1="348" y1="98" x2="234" y2="39" />
+                  <line x1="176" y1="69" x2="292" y2="69" strokeWidth="2" />
+                  <line x1="234" y1="39" x2="234" y2="98" strokeWidth="2.4" />
+                  <line x1="234" y1="96" x2="188" y2="70" strokeWidth="1.6" />
+                  <line x1="234" y1="96" x2="280" y2="70" strokeWidth="1.6" />
+                </g>
+                {/* Çatı betonarme / ahşap döşeme hattı */}
+                <rect x="110" y="97.5" width="242" height="4.5" className="solar-svg__slab" />
+
+                {/* 155 cm Güney & Kuzey Füme Sedir Saçak Altı Kaplaması + Gömme Spotlar */}
+                <rect x="68" y="97" width="42" height="4.8" fill="url(#cedarGrad)" />
+                <rect x="350" y="97" width="52.7" height="4.8" fill="url(#cedarGrad)" />
+                {/* Saçak altı 2700K sıcak mimari spot ışık konileri */}
+                <polygon points="366,102 356,144 376,144" fill="url(#soffitCone)" opacity="0.55" />
+                <polygon points="390,102 380,144 400,144" fill="url(#soffitCone)" opacity="0.55" />
+                <rect x="364" y="101.2" width="4" height="1.5" rx="0.6" fill="#ffe6b0" />
+                <rect x="388" y="101.2" width="4" height="1.5" rx="0.6" fill="#ffe6b0" />
+
+                {/* Dış Antrasit Kenet Çatı Kabuğu + Saçak Oluk Detayı (uç tam 402.7, 96.5!) */}
+                <polygon
+                  points="66,98 234,30 403,98 403,90.5 234,22.5 66,90.5"
+                  fill="url(#roofZincGrad)"
+                  stroke="var(--sec-roof-edge)"
+                  strokeWidth="0.9"
+                />
+                {/* Kenet mahya & kaburga parıltısı */}
+                <polyline
+                  points="68,91.5 234,24 401,91.5"
+                  fill="none"
+                  stroke="var(--sec-roof-seam)"
+                  strokeWidth="1"
+                  opacity="0.6"
+                />
+                {/* Saçak ucu gizli alüminyum yağmur oluğu */}
+                <rect x="401" y="92.5" width="4.5" height="6.5" rx="1" fill="var(--sec-frame)" />
+              </g>
+
+              {/* Salon içi pasif ısınma zemin bandı (kışın meşe parke üstünde parlar!) */}
               {solarCalc.floorLitWidth > 8 && (
                 <rect
                   x={solarCalc.wallX - solarCalc.floorLitWidth}
@@ -382,13 +667,12 @@ export default function SystemPage({ onNavigate }) {
                   width={solarCalc.floorLitWidth}
                   height="5"
                   fill={solarCalc.rayColor}
-                  opacity={solarCalc.isSummer ? 0.15 : 0.78}
+                  opacity={solarCalc.isSummer ? 0.16 : 0.84}
                   rx="2"
                 />
               )}
 
-              {/* Volümetrik Güneş Huzmeleri */}
-              {/* Üst saçak engelleme / süzülme ışını */}
+              {/* Volümetrik Güneş Huzmeleri (AÇILAR VE RENKLER AYNEN KORUNDU!) */}
               <line
                 x1={solarCalc.ray1Start.x}
                 y1={solarCalc.ray1Start.y}
@@ -396,7 +680,7 @@ export default function SystemPage({ onNavigate }) {
                 y2={solarCalc.isSummer ? solarCalc.eaveTipY : solarCalc.floorY}
                 stroke={solarCalc.rayColor}
                 strokeWidth="2.2"
-                strokeOpacity="0.88"
+                strokeOpacity="0.9"
               />
               {solarCalc.isSummer && (
                 <circle
@@ -408,7 +692,6 @@ export default function SystemPage({ onNavigate }) {
                 />
               )}
 
-              {/* Salona giren güneş huzme konisi (yazın saçakta kesilir, kışın içeri dolar!) */}
               {!solarCalc.isSummer && (
                 <polygon
                   points={`${solarCalc.ray2Start.x},${solarCalc.ray2Start.y} ${solarCalc.ray3Start.x},${solarCalc.ray3Start.y} ${solarCalc.hitX3},${solarCalc.floorY} ${solarCalc.hitX2},${solarCalc.floorY}`}
@@ -423,17 +706,25 @@ export default function SystemPage({ onNavigate }) {
                 stroke={solarCalc.rayColor}
                 strokeWidth="1.6"
                 strokeDasharray={solarCalc.isSummer ? '4 4' : 'none'}
-                strokeOpacity="0.8"
+                strokeOpacity="0.82"
               />
 
               {/* Güneş diski */}
               <circle cx={solarCalc.sunCx} cy={solarCalc.sunCy} r="24" fill="url(#sunOrbGrad)" />
               <circle cx={solarCalc.sunCx} cy={solarCalc.sunCy} r="7.5" fill="#fffaf0" />
 
-              {/* Ölçü etiketleri */}
-              <text x="150" y="266" className="solar-svg__label">SALON (ZEMİN KAT)</text>
-              <text x="150" y="160" className="solar-svg__label">EBEVEYN SÜİTİ (ÜST KAT)</text>
-              <text x="364" y="84" className="solar-svg__callout">155 cm Saçak</text>
+              {/* Hassas Mimari Ölçü & Kot Etiketleri */}
+              <g className="solar-svg__dim">
+                <line x1="350" y1="102" x2="350" y2="140" stroke="var(--accent-gold)" strokeWidth="0.7" strokeDasharray="2 2.5" opacity="0.52" />
+                <line x1="402.7" y1="102" x2="402.7" y2="140" stroke="var(--accent-gold)" strokeWidth="0.7" strokeDasharray="2 2.5" opacity="0.52" />
+                <line x1="350" y1="138" x2="402.7" y2="138" stroke="var(--accent-gold)" strokeWidth="0.95" opacity="0.88" />
+                <line x1="350" y1="134.5" x2="350" y2="141.5" stroke="var(--accent-gold)" strokeWidth="0.95" opacity="0.88" />
+                <line x1="402.7" y1="134.5" x2="402.7" y2="141.5" stroke="var(--accent-gold)" strokeWidth="0.95" opacity="0.88" />
+                <text x="376.3" y="150" textAnchor="middle" className="solar-svg__callout">155 cm Saçak</text>
+              </g>
+              <text x="234" y="123" textAnchor="middle" className="solar-svg__label">EBEVEYN SÜİTİ · +3.24m</text>
+              <text x="292" y="222" textAnchor="middle" className="solar-svg__label">SALON · ±0.00m</text>
+              <text x="470" y="337" textAnchor="middle" className="solar-svg__label-sub">TERAS &amp; YANSIMA HAVUZU</text>
               <text x={solarCalc.sunCx - 24} y={solarCalc.sunCy - 24} className="solar-svg__angle">
                 {sunDeg.toFixed(1)}°
               </text>
