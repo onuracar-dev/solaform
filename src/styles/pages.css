@@ -2486,6 +2486,31 @@
   .manifesto-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .bio-studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bio-controls {
+    order: 2;
+  }
+
+  .bio-stage {
+    order: 1;
+  }
+
+  .bio-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bio-dual,
+  .bio-decisions__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .land-tools {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
@@ -2516,7 +2541,1018 @@
   .config-grid--3,
   .config-grid--4,
   .config-fields,
-  .solar-readout {
+  .solar-readout,
+  .bio-cards-3,
+  .bio-cards-2,
+  .bio-mat-grid,
+  .bio-toggles {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studio3d {
+    block-size: 380px;
+  }
+
+  .studio3d__toolbar {
+    inset-inline: 10px;
+    justify-content: center;
+  }
+
+  .studio3d__hint {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   CANLI ARAZİ PARSEL ARAMA & BİYOKLİMATİK 3B TASARIM STÜDYOSU
+   ========================================================================== */
+@layer pages {
+  .sf-spin {
+    animation: sfSpin 0.9s linear infinite;
+  }
+
+  @keyframes sfSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Arazi Sayfası: Serbest Parsel & Adres Arama */
+  .land-stage--picking .land-stage__map {
+    cursor: crosshair;
+  }
+
+  .land-tools {
+    position: relative;
+    pointer-events: auto;
+    max-inline-size: 420px;
+  }
+
+  .land-search {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 5px 5px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 245, 247, 0.22);
+    background: rgba(12, 14, 18, 0.76);
+    backdrop-filter: blur(18px);
+    color: #f5f5f7;
+  }
+
+  .land-search input {
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #f5f5f7;
+    font-family: var(--font-apple);
+    font-size: 0.78rem;
+  }
+
+  .land-search input::placeholder {
+    color: rgba(245, 245, 247, 0.48);
+  }
+
+  .land-search button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 0;
+    background: #e6b873;
+    color: #111216;
+    font-family: var(--font-apple);
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .land-search__dropdown {
+    position: absolute;
+    inset-block-start: calc(100% + 6px);
+    inset-inline: 0;
+    list-style: none;
+    border-radius: 16px;
+    border: 1px solid rgba(245, 245, 247, 0.2);
+    background: rgba(14, 16, 21, 0.94);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+    z-index: 20;
+  }
+
+  .land-search__dropdown li + li {
+    border-block-start: 1px solid rgba(245, 245, 247, 0.08);
+  }
+
+  .land-search__dropdown button {
+    inline-size: 100%;
+    padding: 9px 14px;
+    border: 0;
+    background: transparent;
+    color: #f5f5f7;
+    text-align: start;
+    display: grid;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  .land-search__dropdown button:hover {
+    background: rgba(230, 184, 115, 0.16);
+  }
+
+  .land-search__dropdown strong {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .land-search__dropdown span {
+    font-size: 0.68rem;
+    color: rgba(245, 245, 247, 0.56);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .land-chip--tool {
+    border-color: rgba(230, 184, 115, 0.45);
+    color: #ffe3b2;
+  }
+
+  .land-dossier__body--live {
+    padding-block-start: 20px;
+  }
+
+  .land-live-loading {
+    padding: 36px 12px;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    color: var(--ink-2);
+  }
+
+  .land-live-loading svg {
+    color: var(--accent-gold);
+  }
+
+  .land-live-loading strong {
+    font-size: 0.96rem;
+    color: var(--ink-1);
+  }
+
+  .land-live-loading p {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    max-inline-size: 32ch;
+  }
+
+  .land-live-head {
+    display: grid;
+    gap: 4px;
+  }
+
+  .land-live-head__title {
+    font-size: 1.32rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink-1);
+  }
+
+  /* Başla Sayfası: Tam Uçtan Uca Biyoklimatik 3B Stüdyo */
+  .sf-page--studio {
+    max-inline-size: 1420px;
+  }
+
+  .sf-hero--compact {
+    gap: 0.9rem;
+  }
+
+  .studio-alert {
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 118, 96, 0.45);
+    background: rgba(255, 118, 96, 0.12);
+    color: var(--ink-1);
+    font-size: 0.84rem;
+  }
+
+  .bio-studio {
+    display: grid;
+    grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+    gap: clamp(18px, 2.4vw, 28px);
+    align-items: start;
+    max-inline-size: 100%;
+  }
+
+  .bio-controls {
+    display: grid;
+    gap: 14px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .bio-panel {
+    padding: 18px;
+    border-radius: 22px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    display: grid;
+    gap: 14px;
+    min-inline-size: 0;
+  }
+
+  .bio-panel__head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .bio-panel__head > span {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent-gold);
+  }
+
+  .bio-panel__head > strong {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .bio-link-btn {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-gold-border);
+    background: var(--accent-gold-soft);
+    color: var(--ink-1);
+    font-family: var(--font-apple);
+    font-size: 0.7rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .bio-search {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 5px 5px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--ink-2);
+  }
+
+  .bio-search input {
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ink-1);
+    font-family: var(--font-apple);
+    font-size: 0.8rem;
+  }
+
+  .bio-search button {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-ink);
+    font-family: var(--font-apple);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bio-search__list {
+    list-style: none;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    overflow: hidden;
+  }
+
+  .bio-search__list li + li {
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .bio-search__list button {
+    inline-size: 100%;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-1);
+    text-align: start;
+    display: grid;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  .bio-search__list button:hover {
+    background: var(--accent-gold-soft);
+  }
+
+  .bio-search__list strong {
+    font-size: 0.78rem;
+  }
+
+  .bio-search__list span {
+    font-size: 0.68rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bio-site-badge {
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--accent-gold-border);
+    background: var(--accent-gold-soft);
+    display: grid;
+    gap: 6px;
+  }
+
+  .bio-site-badge strong {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--ink-1);
+  }
+
+  .bio-site-badge > div > span {
+    font-size: 0.72rem;
+    color: var(--ink-2);
+  }
+
+  .bio-site-badge__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ink-1);
+  }
+
+  .bio-site-badge__meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bio-field {
+    display: grid;
+    gap: 7px;
+  }
+
+  .bio-field__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    color: var(--ink-2);
+  }
+
+  .bio-field__row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bio-field__row strong {
+    color: var(--accent-gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bio-field__ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.66rem;
+    color: var(--ink-3);
+  }
+
+  .bio-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+
+  .bio-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .bio-pill {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-pill);
+    color: var(--ink-2);
+    font-family: var(--font-apple);
+    font-size: 0.74rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .bio-pill:hover {
+    color: var(--ink-1);
+    border-color: var(--border-strong);
+  }
+
+  .bio-pill.is-active {
+    background: var(--accent-gold-soft);
+    border-color: var(--accent-gold-border);
+    color: var(--ink-1);
+  }
+
+  .bio-toggles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .bio-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--ink-2);
+    font-family: var(--font-apple);
+    font-size: 0.73rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .bio-toggle.is-on {
+    border-color: var(--accent-gold-border);
+    background: var(--accent-gold-soft);
+    color: var(--ink-1);
+  }
+
+  .bio-toggle.is-on svg {
+    color: var(--accent-gold);
+  }
+
+  .bio-toggle--full {
+    inline-size: 100%;
+    justify-content: center;
+  }
+
+  .bio-cards-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .bio-cards-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .bio-mini-card {
+    padding: 9px 10px;
+    border-radius: 13px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--ink-1);
+    text-align: start;
+    display: grid;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .bio-mini-card strong {
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .bio-mini-card span {
+    font-size: 0.66rem;
+    color: var(--ink-3);
+    line-height: 1.3;
+  }
+
+  .bio-mini-card.is-active {
+    border-color: var(--accent-gold-border);
+    background: var(--accent-gold-soft);
+  }
+
+  .bio-mat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .bio-mat-tile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 9px;
+    border-radius: 13px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--ink-1);
+    text-align: start;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .bio-mat-tile__swatch {
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
+  }
+
+  .bio-mat-tile strong {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .bio-mat-tile.is-active {
+    border-color: var(--accent-gold-border);
+    background: var(--accent-gold-soft);
+  }
+
+  .bio-input {
+    inline-size: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--ink-1);
+    font-family: var(--font-apple);
+    font-size: 0.8rem;
+    outline: none;
+  }
+
+  .bio-input:focus {
+    border-color: var(--accent-gold-border);
+  }
+
+  /* Sağ Stüdyo Alanı */
+  .bio-stage {
+    display: grid;
+    gap: 18px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .bio-stage__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    min-inline-size: 0;
+  }
+
+  .bio-stage__header > div {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .bio-stage__title {
+    font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2.05rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ink-1);
+    margin-block-start: 4px;
+    overflow-wrap: break-word;
+  }
+
+  .bio-stage__sub {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    margin-block-start: 3px;
+    overflow-wrap: break-word;
+  }
+
+  .bio-stage__cta {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+  }
+
+  .bio-pdf-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    color: #54c78d;
+    font-weight: 500;
+  }
+
+  .bio-stage__viewport {
+    position: relative;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .bio-stage__sync {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-end: 14px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(14, 16, 21, 0.78);
+    border: 1px solid rgba(230, 184, 115, 0.45);
+    color: #ffe3b2;
+    font-size: 0.72rem;
+    backdrop-filter: blur(12px);
+  }
+
+  /* 3B Parametrik Stüdyo Canvas & Yüzen Cam HUD */
+  .studio3d {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: clamp(430px, 56vh, 560px);
+    border-radius: 26px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    overflow: hidden;
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .studio3d__canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: grab;
+  }
+
+  .sf-btn,
+  .bio-pill,
+  .bio-toggle,
+  .bio-mini-card,
+  .bio-mat-tile,
+  .studio3d__btn {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .studio3d__canvas:active {
+    cursor: grabbing;
+  }
+
+  .studio3d__hud-top {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-start: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .studio3d__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--dock-bg);
+    color: var(--ink-1);
+    backdrop-filter: blur(14px);
+    font-size: 0.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .studio3d__pill svg {
+    color: var(--accent-gold);
+  }
+
+  .studio3d__toolbar {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .studio3d__seg,
+  .studio3d__actions {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--dock-bg);
+    backdrop-filter: blur(20px);
+  }
+
+  .studio3d__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-apple);
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .studio3d__btn:hover {
+    color: var(--ink-1);
+  }
+
+  .studio3d__btn.is-active {
+    background: var(--accent-gold-soft);
+    color: var(--ink-1);
+    box-shadow: inset 0 0 0 1px var(--accent-gold-border);
+  }
+
+  .studio3d__btn.is-active svg {
+    color: var(--accent-gold);
+  }
+
+  .studio3d__btn--icon {
+    padding: 6px 8px;
+  }
+
+  .studio3d__hint {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  /* 4 KPI Kartı */
+  .bio-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bio-kpi {
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    display: grid;
+    gap: 3px;
+  }
+
+  .bio-kpi--gold {
+    border-color: var(--accent-gold-border);
+    background: var(--accent-gold-soft);
+  }
+
+  .bio-kpi span {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  .bio-kpi strong {
+    font-size: 1.32rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bio-kpi--gold strong {
+    color: var(--accent-gold);
+  }
+
+  .bio-kpi em {
+    font-style: normal;
+    font-size: 0.72rem;
+    color: var(--ink-2);
+  }
+
+  /* WWR Barları + 5 Katmanlı Duvar Özeti */
+  .bio-dual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .bio-card {
+    padding: 18px;
+    border-radius: 20px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .bio-card__head {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .bio-card__head svg {
+    color: var(--accent-gold);
+  }
+
+  .bio-card__note {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .bio-bars {
+    display: grid;
+    gap: 9px;
+  }
+
+  .bio-bar-row {
+    display: grid;
+    gap: 4px;
+  }
+
+  .bio-bar-row__meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+
+  .bio-bar-row__meta strong {
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bio-bar-track {
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--surface-pill);
+    overflow: hidden;
+  }
+
+  .bio-bar-track i {
+    display: block;
+    block-size: 100%;
+    border-radius: 999px;
+    background: #6eb4ea;
+    transition: width 0.35s var(--ease-apple);
+  }
+
+  .bio-bar-track i.is-gold {
+    background: var(--accent-gold);
+  }
+
+  .bio-wall-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .bio-wall-item {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bio-wall-item__dot {
+    inline-size: 12px;
+    block-size: 24px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .bio-wall-item__text {
+    display: grid;
+    gap: 1px;
+  }
+
+  .bio-wall-item__text strong {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .bio-wall-item__text em {
+    font-style: normal;
+    font-size: 0.68rem;
+    color: var(--ink-3);
+  }
+
+  .bio-wall-item__mm {
+    font-size: 0.74rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  /* 6 Şeffaf Kural Motoru Kararı */
+  .bio-decisions {
+    display: grid;
+    gap: 12px;
+  }
+
+  .bio-decisions__head {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-1);
+  }
+
+  .bio-decisions__head svg {
+    color: var(--accent-gold);
+  }
+
+  .bio-decisions__head h3 {
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+
+  .bio-decisions__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bio-decision-card {
+    padding: 15px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    display: grid;
+    gap: 5px;
+  }
+
+  .bio-decision-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bio-decision-card__top span {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+  }
+
+  .bio-decision-card__top em {
+    font-style: normal;
+    font-size: 0.68rem;
+    color: var(--ink-2);
+    text-align: end;
+  }
+
+  .bio-decision-card h4 {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .bio-decision-card p {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-2);
   }
 }

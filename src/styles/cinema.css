@@ -111,8 +111,13 @@
   }
 
   ::selection {
-    background: rgba(245, 245, 247, 0.22);
+    background: rgba(230, 184, 115, 0.28);
     color: #ffffff;
+  }
+
+  :root[data-theme='light'] ::selection {
+    background: rgba(154, 109, 40, 0.22);
+    color: #1d1d1f;
   }
 }
 

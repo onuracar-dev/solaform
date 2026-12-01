@@ -133,10 +133,11 @@ export default function App() {
   const [atFinale, setAtFinale] = useState(false);
   const [dockManualOpen, setDockManualOpen] = useState(false);
 
-  // Sayfalar arası kesintisiz bağlam aktarımı (Arazi <-> Tipolojiler <-> Başla)
+  // Sayfalar arası kesintisiz bağlam aktarımı (Arazi <-> Tipolojiler <-> Başla 3B Stüdyo)
   const [selectedRegionId, setSelectedRegionId] = useState('bolu');
   const [inspectTypologyId, setInspectTypologyId] = useState(null);
   const [startPresetRegionId, setStartPresetRegionId] = useState('bolu');
+  const [analyzedSite, setAnalyzedSite] = useState(null);
 
   // Sayfa geçiş fonksiyonu (destekleyen tarayıcılarda yerel View Transitions API kullanır!)
   const navigateTo = useCallback((nextId) => {
@@ -337,6 +338,15 @@ export default function App() {
   const handleStartWithRegion = useCallback(
     (id) => {
       setStartPresetRegionId(id);
+      setAnalyzedSite(null);
+      navigateTo('basla');
+    },
+    [navigateTo]
+  );
+
+  const handleStartWithSite = useCallback(
+    (siteObj) => {
+      setAnalyzedSite(siteObj);
       navigateTo('basla');
     },
     [navigateTo]
@@ -454,6 +464,7 @@ export default function App() {
               onSelectRegion={setSelectedRegionId}
               onInspectTypology={handleInspectTypology}
               onStartWithRegion={handleStartWithRegion}
+              onStartWithSite={handleStartWithSite}
               theme={theme}
             />
           )}
@@ -472,7 +483,10 @@ export default function App() {
           {activePage === 'basla' && (
             <StartPage
               presetRegionId={startPresetRegionId}
+              initialSiteAnalysis={analyzedSite}
+              onSiteAnalyzed={setAnalyzedSite}
               onNavigate={navigateTo}
+              theme={theme}
             />
           )}
         </div>
